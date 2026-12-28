@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AR 5E Training - เครื่องบรรจุ (Filler)</title>
+
+  <!-- A-Frame สำหรับแสดงผล 3 มิติบนเว็บ (ไม่ต้องลงโปรแกรม) -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+  <!-- [TODO 1] เมื่อพร้อมใช้กล้อง AR กับไฟล์ targets.mind ให้เอาคอมเมนต์บรรทัดล่างนี้ออก -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script> -->
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { overflow: hidden; background: #111827; color: #f9fafb; }
+
+    #top-bar {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 600px; z-index: 1000;
+      background: rgba(17, 24, 39, 0.88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 14px;
+      padding: 12px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    #step-badge {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      background: #2563eb; color: #fff; padding: 3px 10px; border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    #step-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    #step-desc { font-size: 13px; color: #d1d5db; line-height: 1.45; }
+
+    #panel-container {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 600px; max-height: 42vh; overflow-y: auto;
+      z-index: 1000; background: rgba(17, 24, 39, 0.92); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 14px;
+      padding: 14px 16px; display: none;
+    }
+    #panel-container.active { display: block; }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .panel-header h3 { font-size: 15px; color: #93c5fd; }
+    .close-btn {
+      background: rgba(255,255,255,0.12); color: #fff; border: none;
+      border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .card-text { font-size: 12.5px; color: #d1d5db; line-height: 1.4; }
+    .action-btn {
+      width: 100%; padding: 9px 12px; margin-top: 6px; border: none; border-radius: 8px;
+      background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+      text-align: left;
+    }
+    .action-btn:hover { background: #2563eb; }
+    .feedback-box {
+      margin-top: 8px; padding: 10px; border-radius: 8px; font-size: 13px; display: none;
+    }
+    .feedback-ok { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #a7f3d0; }
+    .feedback-hint { background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #fde68a; }
+
+    #bottom-nav {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: 94%; max-width: 620px; z-index: 1000;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+      background: rgba(17, 24, 39, 0.92); backdrop-filter: blur(8px);
+      padding: 8px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .nav-btn {
+      padding: 8px 4px; border: none; border-radius: 10px;
+      background: rgba(255,255,255,0.08); color: #d1d5db;
+      font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .nav-btn.active { background: #2563eb; color: #fff; }
+    .nav-btn span { display: block; font-size: 10px; opacity: 0.85; font-weight: 400; }
+
+    #toggle-panel-btn {
+      position: fixed; bottom: 82px; right: 16px; z-index: 999;
+      background: #2563eb; color: #fff; border: none; border-radius: 999px;
+      padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="top-bar">
+    <div id="step-badge">โหมดโครงสร้างต้นแบบ (Starter)</div>
+    <div id="step-title">ยินดีต้อนรับสู่สื่อ AR 5E เครื่องบรรจุ (Filler)</div>
+    <div id="step-desc">กดปุ่มขั้นตอน 5E ด้านล่างเพื่อทดสอบหน้าจอแต่ละขั้น และสามารถหมุนดูโมเดลจำลองด้านหลังได้</div>
+  </div>
+
+  <button id="toggle-panel-btn" onclick="togglePanel()">เปิดแผงกิจกรรม</button>
+
+  <div id="panel-container">
+    <div class="panel-header">
+      <h3 id="panel-title">กิจกรรม</h3>
+      <button class="close-btn" onclick="togglePanel(false)">ซ่อน</button>
+    </div>
+    <div id="panel-body"></div>
+  </div>
+
+  <div id="bottom-nav">
+    <button class="nav-btn active" onclick="selectStep(1, this)">1. Engage<span>สร้างความสนใจ</span></button>
+    <button class="nav-btn" onclick="selectStep(2, this)">2. Explore<span>สำรวจ 3 มิติ</span></button>
+    <button class="nav-btn" onclick="selectStep(3, this)">3. Explain<span>7 ทักษะ (WI)</span></button>
+    <button class="nav-btn" onclick="selectStep(4, this)">4. Elaborate<span>ฝึกหน้าเครื่อง</span></button>
+    <button class="nav-btn" onclick="selectStep(5, this)">5. Evaluate<span>สรุปจบกิจกรรม</span></button>
+  </div>
+
+  <a-scene background="color: #1f2937" vr-mode-ui="enabled: false">
+    <a-assets>
+      <!-- [TODO 3] เมื่ออัปโหลดไฟล์โมเดลจาก Blender แล้ว ให้เอาคอมเมนต์บรรทัดล่างนี้ออก -->
+      <!-- <a-asset-item id="fillerModel" src="./assets/filler.glb"></a-asset-item> -->
+    </a-assets>
+
+    <a-light type="ambient" intensity="0.8"></a-light>
+    <a-light type="directional" position="2 4 3" intensity="0.9"></a-light>
+
+    <a-entity position="0 1.6 4">
+      <a-camera look-controls="enabled: true"></a-camera>
+    </a-entity>
+
+    <a-entity id="machine-root" position="0 0 0" animation="property: rotation; to: 0 360 0; loop: true; dur: 25000; easing: linear">
+      <a-box position="0 0.3 0" width="2.4" height="0.6" depth="2.0" color="#6b7280"></a-box>
+      <a-cylinder position="0 1.3 0" radius="0.7" height="1.4" color="#d1d5db"></a-cylinder>
+      <a-box position="0 1.3 0" width="2.2" height="1.4" depth="1.8" color="#60a5fa" opacity="0.25"></a-box>
+      <a-text value="FILLER 3D PLACEHOLDER" position="0 2.3 0" align="center" color="#93c5fd" width="5"></a-text>
+
+      <!-- [TODO 4] เมื่อพร้อมใช้ไฟล์ filler.glb ให้ลบ 4 บรรทัดข้างบน แล้วใช้บรรทัดนี้แทน -->
+      <!-- <a-gltf-model src="#fillerModel" position="0 0 0" scale="0.3 0.3 0.3"></a-gltf-model> -->
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const skills = [
+      { id: 1, group: "ด้านที่ 1: การตรวจสอบสภาพเครื่องจักร", name: "1. การตรวจสอบสถานะการแจ้งเตือนของระบบ", detail: "ตรวจสอบหน้าจอ HMI และไฟสัญญาณว่าไม่มี Alarm ค้างก่อนเดินเครื่อง" },
+      { id: 2, group: "ด้านที่ 1: การตรวจสอบสภาพเครื่องจักร", name: "2. การตรวจสอบระบบแหล่งจ่ายพลังงานหลัก", detail: "ตรวจสอบระบบไฟฟ้า ลมอัด (Air) น้ำ และก๊าซ CO2 ให้อยู่ในค่ามาตรฐาน" },
+      { id: 3, group: "ด้านที่ 1: การตรวจสอบสภาพเครื่องจักร", name: "3. การตรวจสอบค่าพารามิเตอร์พื้นฐานของเครื่องจักร", detail: "ตรวจสอบแรงดัน อุณหภูมิ และระดับของเหลวในถังบรรจุ" },
+      { id: 4, group: "ด้านที่ 1: การตรวจสอบสภาพเครื่องจักร", name: "4. การตรวจสอบความสมบูรณ์และความสะอาดของชิ้นส่วน", detail: "ตรวจดูวาล์วบรรจุ ดาวส่งกระป๋อง รางลำเลียง และปิดประตูกระจกนิรภัยให้สนิท" },
+      { id: 5, group: "ด้านที่ 2: การตั้งค่าระบบและหน้าจอควบคุม", name: "5. การเปิดใช้งานระบบควบคุมและฟังก์ชันพื้นฐาน", detail: "เปิดสวิตช์ควบคุมหลักและเลือกฟังก์ชันเตรียมความพร้อมบนหน้าจอ iPanel" },
+      { id: 6, group: "ด้านที่ 2: การตั้งค่าระบบและหน้าจอควบคุม", name: "6. การเตรียมความพร้อมและทดสอบการทำงานเบื้องต้น", detail: "ทดสอบโหมด JOG / การล้างระบบ (Flushing) และการหล่อลื่นเบื้องต้น" },
+      { id: 7, group: "ด้านที่ 2: การตั้งค่าระบบและหน้าจอควบคุม", name: "7. การตั้งค่าโหมดและเงื่อนไขการผลิต", detail: "เลือกสูตรการผลิต (Type Management) เช่น ขนาดกระป๋อง 320/490 ml และความเร็วผลิต" }
+    ];
+
+    const panel = document.getElementById('panel-container');
+    const panelTitle = document.getElementById('panel-title');
+    const panelBody = document.getElementById('panel-body');
+
+    function togglePanel(forceState) {
+      if (typeof forceState === 'boolean') {
+        panel.classList.toggle('active', forceState);
+      } else {
+        panel.classList.toggle('active');
+      }
+    }
+
+    function selectStep(step, btnEl) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const badge = document.getElementById('step-badge');
+      const title = document.getElementById('step-title');
+      const desc = document.getElementById('step-desc');
+
+      if (step === 1) {
+        badge.innerText = "ขั้นที่ 1: Engagement (สร้างความสนใจ)";
+        title.innerText = "ภารกิจค้นหาจุดวิกฤตก่อนเดินเครื่อง";
+        desc.innerText = "สมมติว่าเครื่อง Filler กำลังจะเริ่มผลิต ลองเลือกจุดที่ต้องตรวจเช็กเป็นอันดับแรก";
+        panelTitle.innerText = "ภารกิจ: เลือกจุดตรวจสอบวิกฤต";
+        panelBody.innerHTML = `
+          <div class="card">
+            <div class="card-title">คำถามจำลองสถานการณ์:</div>
+            <div class="card-text">ก่อนกดเริ่มทำงานเครื่อง Filler ควรตรวจสอบสิ่งใดก่อนเพื่อความปลอดภัยและป้องกันเครื่องหยุดชะงัก?</div>
+            <button class="action-btn" onclick="checkEngage(true)">A. ตรวจสอบสถานะ Alarm และแหล่งจ่ายพลังงานหลัก (ลม/ไฟ/CO2)</button>
+            <button class="action-btn" onclick="checkEngage(false)">B. กดปุ่ม Start เดินเครื่องทันทีแล้วค่อยดูความผิดปกติ</button>
+            <div id="engage-fb" class="feedback-box"></div>
+          </div>
+        `;
+        togglePanel(true);
+      }
+      else if (step === 2) {
+        badge.innerText = "ขั้นที่ 2: Exploration (สำรวจและค้นหา)";
+        title.innerText = "สำรวจโครงสร้างเครื่อง Filler 3 มิติ";
+        desc.innerText = "ลากนิ้ว/เมาส์เพื่อหมุนดูรอบๆ โมเดล หรือกดปุ่มด้านล่างเพื่อควบคุมการหมุน";
+        panelTitle.innerText = "เครื่องมือสำรวจโมเดล 3 มิติ";
+        panelBody.innerHTML = `
+          <div class="card">
+            <div class="card-title">ควบคุมโมเดลจำลอง</div>
+            <div class="card-text">เมื่ออัปโหลดไฟล์ filler.glb แล้ว จะสามารถเพิ่มปุ่มเปิด-ปิดประตูกระจกและซูมดูหัวบรรจุตรงนี้ได้ครับ</div>
+            <button class="action-btn" onclick="toggleSpin()">สลับการหมุนโมเดลอัตโนมัติ (หยุด / หมุน)</button>
+          </div>
+        `;
+        togglePanel(true);
+      }
+      else if (step === 3) {
+        badge.innerText = "ขั้นที่ 3: Explanation (อธิบายและลงข้อสรุป)";
+        title.innerText = "มาตรฐานการเตรียมเครื่อง (2 ด้าน 7 ทักษะย่อย)";
+        desc.innerText = "ศึกษาขั้นตอนและค่ามาตรฐานตามคู่มือ WI ให้ครบทั้ง 7 ทักษะ";
+        panelTitle.innerText = "สรุปมาตรฐาน 7 ทักษะย่อย (WI)";
+        panelBody.innerHTML = skills.map(s => `
+          <div class="card">
+            <div class="card-title">${s.name}</div>
+            <div class="card-text"><strong>${s.group}</strong><br/>${s.detail}</div>
+          </div>
+        `).join('');
+        togglePanel(true);
+      }
+      else if (step === 4) {
+        badge.innerText = "ขั้นที่ 4: Elaboration (ขยายความรู้)";
+        title.innerText = "โหมดผู้ช่วยปฏิบัติหน้าเครื่องจักรจริง";
+        desc.innerText = "ใช้ดูประกอบการลงมือปฏิบัติจริงหน้าเครื่อง Filler ตามลำดับขั้นตอน";
+        panelTitle.innerText = "แนวทางปฏิบัติหน้าเครื่อง (AR Guide)";
+        panelBody.innerHTML = `
+          <div class="card">
+            <div class="card-title">โหมดซ้อนทับข้อมูลหน้าเครื่อง (AR Overlay)</div>
+            <div class="card-text">เมื่อส่องกล้องไปที่ Marker หน้าเครื่อง Filler ระบบจะแสดงป้ายชี้จุดและค่ามาตรฐานของทั้ง 7 ทักษะย่อยเพื่อช่วยทบทวนระหว่างลงมือปฏิบัติจริง</div>
+          </div>
+        `;
+        togglePanel(true);
+      }
+      else if (step === 5) {
+        badge.innerText = "ขั้นที่ 5: Evaluate (ประเมินผล)";
+        title.innerText = "เสร็จสิ้นการเรียนรู้ด้วยสื่อ AR";
+        desc.innerText = "ผู้เรียนพร้อมเข้าสู่การประเมินทักษะปฏิบัติหน้าเครื่องจักรจริง";
+        panelTitle.innerText = "ขั้นตอนการประเมินผล";
+        panelBody.innerHTML = `
+          <div class="card">
+            <div class="card-title">พร้อมสำหรับการประเมินทักษะปฏิบัติ</div>
+            <div class="card-text">กรุณาแจ้งผู้สอน/ผู้วิจัยเพื่อเริ่มทำการประเมินทักษะการเตรียมเครื่อง Filler หน้างานจริงตามเกณฑ์ Rubric</div>
+          </div>
+        `;
+        togglePanel(true);
+      }
+    }
+
+    function checkEngage(isCorrect) {
+      const fb = document.getElementById('engage-fb');
+      fb.style.display = 'block';
+      if (isCorrect) {
+        fb.className = 'feedback-box feedback-ok';
+        fb.innerText = '✅ ถูกต้อง! การตรวจเช็ก Alarm และแหล่งจ่ายพลังงานก่อนช่วยป้องกันความเสียหายของเครื่องจักรและรับประกันความปลอดภัย';
+      } else {
+        fb.className = 'feedback-box feedback-hint';
+        fb.innerText = '💡 คำใบ้: ลองคิดดูว่าหากมี Alarm ค้างอยู่หรือแรงดันลม/CO2 ไม่พร้อม การกด Start ทันทีจะเกิดอะไรขึ้น? ลองเลือกใหม่อีกครั้งครับ';
+      }
+    }
+
+    let isSpinning = true;
+    function toggleSpin() {
+      const machine = document.getElementById('machine-root');
+      if (isSpinning) {
+        machine.removeAttribute('animation');
+      } else {
+        machine.setAttribute('animation', 'property: rotation; to: 0 360 0; loop: true; dur: 25000; easing: linear');
+      }
+      isSpinning = !isSpinning;
+    }
+
+    selectStep(1, document.querySelector('.nav-btn'));
+  </script>
+</body>
+</html>
