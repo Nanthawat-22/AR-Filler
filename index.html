@@ -319,3 +319,38 @@
         });
         cameraFeed.srcObject = stream;
       } catch (err) {
+        console.warn('ไม่สามารถเปิดกล้องได้ (แสดงพื้นหลังห้องคลีนรูมแทน):', err);
+      }
+    }
+
+    startBtn.addEventListener('click', () => {
+      welcomeScreen.style.display = 'none';
+      fiveEWrapper.style.display = 'flex';
+      arControls.style.display = 'flex';
+      startCamera();
+    });
+
+    // ปุ่มเปิด-ปิดประตู
+    let isDoorOpen = false;
+    doorBtn.addEventListener('click', () => {
+      if (!modelViewer.availableAnimations || modelViewer.availableAnimations.length === 0) return;
+      isDoorOpen = !isDoorOpen;
+      if (isDoorOpen) {
+        modelViewer.timeScale = 1;
+        modelViewer.play({ repetitions: 1 });
+        doorBtn.textContent = '🚪 ปิดประตู';
+      } else {
+        modelViewer.timeScale = -1;
+        modelViewer.play({ repetitions: 1 });
+        doorBtn.textContent = '🚪 เปิดประตู';
+      }
+    });
+
+    // ปุ่มรีเซ็ตมุมกล้อง
+    resetBtn.addEventListener('click', () => {
+      modelViewer.cameraOrbit = '0deg 75deg 105%';
+      modelViewer.fieldOfView = 'auto';
+    });
+  </script>
+</body>
+</html>
