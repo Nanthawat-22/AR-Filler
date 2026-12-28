@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AR 5E Training - เครื่องบรรจุ (Filler)</title>
 
-  <!-- A-Frame สำหรับแสดงผล 3 มิติบนเว็บ (ไม่ต้องลงโปรแกรม) -->
+  <!-- A-Frame สำหรับแสดงผล 3 มิติบนเว็บ -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 
   <!-- [TODO 1] เมื่อพร้อมใช้กล้อง AR กับไฟล์ targets.mind ให้เอาคอมเมนต์บรรทัดล่างนี้ออก -->
@@ -60,6 +60,16 @@
       text-align: left;
     }
     .action-btn:hover { background: #2563eb; }
+    .btn-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px;
+    }
+    .small-btn {
+      padding: 8px 6px; border: none; border-radius: 8px;
+      background: #374151; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+      text-align: center;
+    }
+    .small-btn:hover { background: #4b5563; }
+
     .feedback-box {
       margin-top: 8px; padding: 10px; border-radius: 8px; font-size: 13px; display: none;
     }
@@ -87,15 +97,23 @@
       padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
+
+    #loading-status {
+      position: fixed; top: 115px; left: 50%; transform: translateX(-50%);
+      z-index: 998; background: rgba(37, 99, 235, 0.9); color: #fff;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
   </style>
 </head>
 <body>
 
   <div id="top-bar">
-    <div id="step-badge">โหมดโครงสร้างต้นแบบ (Starter)</div>
+    <div id="step-badge">โหมดทดสอบโมเดล 3 มิติ</div>
     <div id="step-title">ยินดีต้อนรับสู่สื่อ AR 5E เครื่องบรรจุ (Filler)</div>
-    <div id="step-desc">กดปุ่มขั้นตอน 5E ด้านล่างเพื่อทดสอบหน้าจอแต่ละขั้น และสามารถหมุนดูโมเดลจำลองด้านหลังได้</div>
+    <div id="step-desc">กดปุ่มขั้นตอน 5E ด้านล่างเพื่อทดสอบหน้าจอแต่ละขั้น และสามารถหมุนดูโมเดลเครื่อง Filler ด้านหลังได้</div>
   </div>
+
+  <div id="loading-status">กำลังโหลดโมเดล filler.glb...</div>
 
   <button id="toggle-panel-btn" onclick="togglePanel()">เปิดแผงกิจกรรม</button>
 
@@ -117,25 +135,22 @@
 
   <a-scene background="color: #1f2937" vr-mode-ui="enabled: false">
     <a-assets>
-      <!-- [TODO 3] เมื่ออัปโหลดไฟล์โมเดลจาก Blender แล้ว ให้เอาคอมเมนต์บรรทัดล่างนี้ออก -->
-      <!-- <a-asset-item id="fillerModel" src="./assets/filler.glb"></a-asset-item> -->
+      <a-asset-item id="fillerModel" src="./filler.glb"></a-asset-item>
     </a-assets>
 
-    <a-light type="ambient" intensity="0.8"></a-light>
-    <a-light type="directional" position="2 4 3" intensity="0.9"></a-light>
+    <!-- แสงสว่างรอบทิศทางเพื่อให้เห็นรายละเอียดโมเดลชัด -->
+    <a-light type="ambient" intensity="1.0"></a-light>
+    <a-light type="directional" position="3 5 4" intensity="1.2"></a-light>
+    <a-light type="directional" position="-3 3 -4" intensity="0.6"></a-light>
 
-    <a-entity position="0 1.6 4">
+    <!-- กล้อง -->
+    <a-entity position="0 1.6 4.5">
       <a-camera look-controls="enabled: true"></a-camera>
     </a-entity>
 
+    <!-- โมเดลเครื่อง Filler จริงจาก Blender -->
     <a-entity id="machine-root" position="0 0 0" animation="property: rotation; to: 0 360 0; loop: true; dur: 25000; easing: linear">
-      <a-box position="0 0.3 0" width="2.4" height="0.6" depth="2.0" color="#6b7280"></a-box>
-      <a-cylinder position="0 1.3 0" radius="0.7" height="1.4" color="#d1d5db"></a-cylinder>
-      <a-box position="0 1.3 0" width="2.2" height="1.4" depth="1.8" color="#60a5fa" opacity="0.25"></a-box>
-      <a-text value="FILLER 3D PLACEHOLDER" position="0 2.3 0" align="center" color="#93c5fd" width="5"></a-text>
-
-      <!-- [TODO 4] เมื่อพร้อมใช้ไฟล์ filler.glb ให้ลบ 4 บรรทัดข้างบน แล้วใช้บรรทัดนี้แทน -->
-      <!-- <a-gltf-model src="#fillerModel" position="0 0 0" scale="0.3 0.3 0.3"></a-gltf-model> -->
+      <a-gltf-model id="filler-gltf" src="#fillerModel" position="0 0 0" scale="1 1 1"></a-gltf-model>
     </a-entity>
   </a-scene>
 
@@ -153,6 +168,35 @@
     const panel = document.getElementById('panel-container');
     const panelTitle = document.getElementById('panel-title');
     const panelBody = document.getElementById('panel-body');
+    const loadingStatus = document.getElementById('loading-status');
+    const fillerEl = document.getElementById('filler-gltf');
+
+    // แจ้งเตือนสถานะการโหลดไฟล์ .glb
+    fillerEl.addEventListener('model-loaded', () => {
+      loadingStatus.style.background = 'rgba(16, 185, 129, 0.9)';
+      loadingStatus.innerText = '✅ โหลดโมเดล filler.glb สำเร็จ';
+      setTimeout(() => { loadingStatus.style.display = 'none'; }, 2500);
+    });
+
+    fillerEl.addEventListener('model-error', () => {
+      loadingStatus.style.background = 'rgba(239, 68, 68, 0.9)';
+      loadingStatus.innerText = '❌ โหลดไฟล์ไม่สำเร็จ (เช็กชื่อไฟล์ filler.glb)';
+    });
+
+    let currentScale = 1.0;
+    function changeScale(factor) {
+      currentScale = Math.max(0.05, Math.min(10, currentScale * factor));
+      fillerEl.setAttribute('scale', `${currentScale} ${currentScale} ${currentScale}`);
+      const scaleText = document.getElementById('scale-readout');
+      if (scaleText) scaleText.innerText = `ขนาดปัจจุบัน: ${currentScale.toFixed(2)}x`;
+    }
+
+    function resetScale() {
+      currentScale = 1.0;
+      fillerEl.setAttribute('scale', '1 1 1');
+      const scaleText = document.getElementById('scale-readout');
+      if (scaleText) scaleText.innerText = `ขนาดปัจจุบัน: 1.00x`;
+    }
 
     function togglePanel(forceState) {
       if (typeof forceState === 'boolean') {
@@ -189,12 +233,17 @@
       else if (step === 2) {
         badge.innerText = "ขั้นที่ 2: Exploration (สำรวจและค้นหา)";
         title.innerText = "สำรวจโครงสร้างเครื่อง Filler 3 มิติ";
-        desc.innerText = "ลากนิ้ว/เมาส์เพื่อหมุนดูรอบๆ โมเดล หรือกดปุ่มด้านล่างเพื่อควบคุมการหมุน";
+        desc.innerText = "ลากนิ้ว/เมาส์เพื่อหมุนดูรอบๆ โมเดล หรือกดปุ่มปรับขนาดและควบคุมการหมุนด้านล่าง";
         panelTitle.innerText = "เครื่องมือสำรวจโมเดล 3 มิติ";
         panelBody.innerHTML = `
           <div class="card">
-            <div class="card-title">ควบคุมโมเดลจำลอง</div>
-            <div class="card-text">เมื่ออัปโหลดไฟล์ filler.glb แล้ว จะสามารถเพิ่มปุ่มเปิด-ปิดประตูกระจกและซูมดูหัวบรรจุตรงนี้ได้ครับ</div>
+            <div class="card-title">ควบคุมโมเดล filler.glb</div>
+            <div class="card-text" id="scale-readout">ขนาดปัจจุบัน: ${currentScale.toFixed(2)}x</div>
+            <div class="btn-row">
+              <button class="small-btn" onclick="changeScale(0.5)">➖ ย่อลง</button>
+              <button class="small-btn" onclick="resetScale()">รีเซ็ต (1x)</button>
+              <button class="small-btn" onclick="changeScale(1.5)">➕ ขยายขึ้น</button>
+            </div>
             <button class="action-btn" onclick="toggleSpin()">สลับการหมุนโมเดลอัตโนมัติ (หยุด / หมุน)</button>
           </div>
         `;
@@ -264,7 +313,7 @@
       isSpinning = !isSpinning;
     }
 
-    selectStep(1, document.querySelector('.nav-btn'));
+    selectStep(2, document.querySelectorAll('.nav-btn')[1]);
   </script>
 </body>
 </html>
