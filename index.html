@@ -5,52 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AR Training - เครื่อง Filler (5E)</title>
 
-  <!-- โหลด model-viewer -->
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      /* พื้นหลังจำลองห้องคลีนรูม (ผนังสว่างด้านบน + พื้นห้องด้านล่าง) */
-      background: linear-gradient(
-        180deg,
-        #e2e8f0 0%,
-        #f8fafc 45%,
-        #cbd5e1 62%,
-        #94a3b8 63%,
-        #cbd5e1 100%
-      );
+      background: #dbe3ec;
+      touch-action: none;
     }
 
-    /* กล้องหลังแบบเต็มจอ (พื้นหลัง AR) */
+    /* กล้องหลัง (เปิดเมื่อสลับเป็นโหมดกล้อง AR) */
     #camera-feed {
+      display: none;
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       object-fit: cover;
       z-index: 1;
-      background: linear-gradient(
-        180deg,
-        #e2e8f0 0%,
-        #f8fafc 45%,
-        #cbd5e1 62%,
-        #94a3b8 63%,
-        #cbd5e1 100%
-      );
     }
 
-    /* ตัวแสดงโมเดล 3D ซ้อนทับกล้อง (พื้นหลังโปร่งใส) */
-    model-viewer {
+    /* พื้นที่แสดงฉาก 3 มิติ */
+    #three-canvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
+      display: block;
       z-index: 2;
-      background-color: transparent;
-      --poster-color: transparent;
+      touch-action: none;
+    }
+
+    /* ป้ายสถานะโหลดโมเดล */
+    #loading-badge {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 500;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(8px);
     }
 
     /* 1. หน้าเมนูต้อนรับ */
@@ -110,13 +121,13 @@
       z-index: 1000;
       display: none;
       width: 94%;
-      max-width: 420px;
+      max-width: 440px;
       flex-direction: column;
       gap: 8px;
     }
     .step-tabs {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       background: rgba(15, 23, 42, 0.85);
       padding: 6px;
       border-radius: 12px;
@@ -125,7 +136,7 @@
     }
     .step-tab {
       flex: 1;
-      padding: 8px 4px;
+      padding: 8px 3px;
       font-size: 12px;
       font-weight: bold;
       color: #cbd5e1;
@@ -133,6 +144,7 @@
       border: none;
       border-radius: 8px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .step-tab.active {
       background: #0284c7;
@@ -173,23 +185,25 @@
       transform: translateX(-50%);
       z-index: 1000;
       display: none;
-      gap: 10px;
-      width: 90%;
-      max-width: 360px;
+      gap: 6px;
+      width: 94%;
+      max-width: 440px;
     }
     .ar-btn {
       flex: 1;
-      padding: 12px 14px;
-      font-size: 14px;
+      padding: 12px 8px;
+      font-size: 13px;
       font-weight: bold;
       color: #ffffff;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 12px;
       cursor: pointer;
       backdrop-filter: blur(6px);
+      white-space: nowrap;
     }
     .ar-btn.primary { background: #10b981; border-color: #10b981; }
+    .ar-btn.active-mode { background: #0284c7; border-color: #38bdf8; }
     .ar-btn:active { transform: scale(0.96); }
   </style>
 </head>
@@ -201,29 +215,24 @@
       <h1>AR เตรียมเครื่อง Filler</h1>
       <p>สื่อการเรียนรู้ AR ร่วมกับรูปแบบ 5E<br>สำหรับพนักงานแผนกบรรจุ</p>
       <div class="guide-list">
-        <div>📱 <b>เปิดใช้งานทันที:</b> ไม่ต้องสแกน QR หรือภาพ</div>
+        <div>🏢 <b>ห้องจำลอง 3 มิติ:</b> ตัวเครื่องวางติดพื้นห้องปิด</div>
+        <div>👆 <b>1 นิ้วลาก:</b> หมุนดูตัวเครื่องได้รอบด้าน</div>
+        <div>🤏 <b>2 นิ้วถ่าง/หุบ:</b> ซูมเข้า–ออก และเลื่อนมุมมอง</div>
         <div>📚 <b>แถบด้านบน:</b> เลือกเรียนตามขั้น 5E (1–5)</div>
-        <div>👆 <b>1 นิ้วลาก:</b> หมุนดูรอบตัวเครื่อง</div>
-        <div>🤏 <b>2 นิ้วถ่าง/หุบ:</b> ย่อ-ขยายขนาดเครื่อง</div>
-        <div>🚪 <b>ปุ่มด้านล่าง:</b> กดเปิด-ปิดประตูเครื่อง</div>
+        <div>📷 <b>ปุ่มกล้อง AR:</b> สลับไปใช้กล้องหลังหน้าเครื่องจริง</div>
       </div>
       <button id="start-btn">เริ่มใช้งาน AR</button>
     </div>
   </div>
 
-  <!-- พื้นหลังกล้องสด (ถ้าไม่ได้เปิดกล้องจะแสดงพื้นหลังห้องคลีนรูมแทน) -->
+  <!-- พื้นหลังกล้องสด (แสดงเฉพาะตอนสลับเป็นโหมดกล้อง AR) -->
   <video id="camera-feed" autoplay playsinline muted></video>
 
-  <!-- โมเดล 3D เครื่อง Filler -->
-  <model-viewer
-    id="filler-viewer"
-    src="./filler.glb"
-    camera-controls
-    shadow-intensity="1"
-    exposure="1.1"
-    interaction-prompt="none"
-    camera-orbit="0deg 75deg 105%">
-  </model-viewer>
+  <!-- พื้นที่เรนเดอร์ 3 มิติ -->
+  <canvas id="three-canvas"></canvas>
+
+  <!-- ป้ายแจ้งสถานะโหลด -->
+  <div id="loading-badge">กำลังโหลดโมเดลเครื่อง Filler...</div>
 
   <!-- แถบขั้นตอน 5E -->
   <div id="five-e-wrapper">
@@ -240,7 +249,7 @@
         <button id="toggle-card-btn">ซ่อน</button>
       </div>
       <div id="step-desc">
-        สังเกตโครงสร้างภายนอกของเครื่อง Filler ผ่านสื่อ AR และทำความเข้าใจความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต
+        ลองใช้นิ้วหมุนและซูมดูเครื่อง Filler ที่ตั้งอยู่ในห้องบรรจุ และสังเกตความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต
       </div>
     </div>
   </div>
@@ -248,28 +257,37 @@
   <!-- ปุ่มควบคุมด้านล่าง -->
   <div id="ar-controls">
     <button id="door-btn" class="ar-btn primary">🚪 เปิดประตู</button>
-    <button id="reset-btn" class="ar-btn">🔄 รีเซ็ตมุม</button>
+    <button id="reset-btn" class="ar-btn">🔄 รีเซ็ต</button>
+    <button id="mode-btn" class="ar-btn">📷 กล้อง AR</button>
   </div>
 
-  <script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
     const welcomeScreen = document.getElementById('welcome-screen');
     const startBtn = document.getElementById('start-btn');
     const cameraFeed = document.getElementById('camera-feed');
-    const modelViewer = document.getElementById('filler-viewer');
+    const canvas = document.getElementById('three-canvas');
+    const loadingBadge = document.getElementById('loading-badge');
     const fiveEWrapper = document.getElementById('five-e-wrapper');
     const arControls = document.getElementById('ar-controls');
     const doorBtn = document.getElementById('door-btn');
     const resetBtn = document.getElementById('reset-btn');
+    const modeBtn = document.getElementById('mode-btn');
 
-    // เนื้อหา 5E ทั้ง 5 ขั้น
+    // --- 1. UI เนื้อหา 5E ทั้ง 5 ขั้น ---
     const stepsData = [
       {
         title: 'ขั้นที่ 1: สร้างความสนใจ (Engage)',
-        desc: 'สังเกตโครงสร้างภายนอกของเครื่อง Filler ผ่านสื่อ AR และทำความเข้าใจความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต'
+        desc: 'ลองใช้นิ้วหมุนและซูมดูเครื่อง Filler ที่ตั้งอยู่ในห้องบรรจุ และสังเกตความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต'
       },
       {
         title: 'ขั้นที่ 2: สำรวจและค้นหา (Explore)',
-        desc: 'ใช้นิ้วหมุนและซูมดูรอบเครื่อง ลองกดปุ่ม "เปิดประตู" เพื่อสำรวจตำแหน่งอุปกรณ์และจุดตรวจสอบภายในเครื่อง'
+        desc: 'หมุนและซูมเข้าใกล้ดูจุดต่างๆ ลองกดปุ่ม "เปิดประตู" เพื่อสำรวจตำแหน่งอุปกรณ์และจุดตรวจสอบภายในเครื่อง'
       },
       {
         title: 'ขั้นที่ 3: อธิบายและลงข้อสรุป (Explain)',
@@ -277,7 +295,7 @@
       },
       {
         title: 'ขั้นที่ 4: ขยายความรู้ (Elaborate)',
-        desc: 'นำความรู้ไปฝึกปฏิบัติที่หน้าเครื่อง Filler จริง โดยเปิด AR นี้เทียบเคียงเพื่อทบทวนตำแหน่งและขั้นตอนเมื่อไม่มั่นใจ'
+        desc: 'นำความรู้ไปฝึกปฏิบัติที่หน้าเครื่อง Filler จริง สามารถกดปุ่ม "กล้อง AR" เพื่อเปิดเทียบทบทวนตำแหน่งได้ทันที'
       },
       {
         title: 'ขั้นที่ 5: ประเมินผล (Evaluate)',
@@ -310,47 +328,53 @@
       toggleCardBtn.textContent = isDescVisible ? 'ซ่อน' : 'ดูเพิ่ม';
     });
 
-    // เปิดกล้องหลังเมื่อกดปุ่มเริ่มใช้งาน
-    async function startCamera() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
-        cameraFeed.srcObject = stream;
-      } catch (err) {
-        console.warn('ไม่สามารถเปิดกล้องได้ (แสดงพื้นหลังห้องคลีนรูมแทน):', err);
-      }
-    }
-
     startBtn.addEventListener('click', () => {
       welcomeScreen.style.display = 'none';
       fiveEWrapper.style.display = 'flex';
       arControls.style.display = 'flex';
-      startCamera();
     });
 
-    // ปุ่มเปิด-ปิดประตู
-    let isDoorOpen = false;
-    doorBtn.addEventListener('click', () => {
-      if (!modelViewer.availableAnimations || modelViewer.availableAnimations.length === 0) return;
-      isDoorOpen = !isDoorOpen;
-      if (isDoorOpen) {
-        modelViewer.timeScale = 1;
-        modelViewer.play({ repetitions: 1 });
-        doorBtn.textContent = '🚪 ปิดประตู';
-      } else {
-        modelViewer.timeScale = -1;
-        modelViewer.play({ repetitions: 1 });
-        doorBtn.textContent = '🚪 เปิดประตู';
-      }
-    });
+    // --- 2. ตั้งค่าฉาก Three.js ---
+    const scene = new THREE.Scene();
+    const roomBgColor = new THREE.Color(0xdbe3ec);
+    scene.background = roomBgColor;
 
-    // ปุ่มรีเซ็ตมุมกล้อง
-    resetBtn.addEventListener('click', () => {
-      modelViewer.cameraOrbit = '0deg 75deg 105%';
-      modelViewer.fieldOfView = 'auto';
-    });
-  </script>
-</body>
-</html>
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(0, 2.2, 5.4);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // แสงสะท้อนสำหรับผิวสแตนเลสของเครื่อง Filler
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    // แสงในห้องปิด
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.9);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(4.5, 8.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 25;
+    keyLight.shadow.camera.left = -5.5;
+    keyLight.shadow.camera.right = 5.5;
+    keyLight.shadow.camera.top = 5.5;
+    keyLight.shadow.camera.bottom = -5.5;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.normalBias = 0.02;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.55);
+    fillLight.position.set(-5, 4, -5);
+    scene.add(fillLight);
+
+    // --- 3. ฟังก์ชันวาดลวดลายพื้นและผน
