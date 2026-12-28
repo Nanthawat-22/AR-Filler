@@ -17,224 +17,202 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #dbe3ec;
-      touch-action: none;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #dbe3ec; touch-action: none;
     }
 
-    /* กล้องหลัง (เปิดเมื่อสลับเป็นโหมดกล้อง AR) */
-    #camera-feed {
-      display: none;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      object-fit: cover;
-      z-index: 1;
-    }
-
-    /* พื้นที่แสดงฉาก 3 มิติ */
     #three-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      display: block;
-      z-index: 2;
-      touch-action: none;
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      display: block; z-index: 1; touch-action: none;
     }
 
-    /* ป้ายสถานะโหลดโมเดล */
+    /* ป้ายสถานะโหลด */
     #loading-badge {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 500;
-      background: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-size: 14px;
-      text-align: center;
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 500; background: rgba(15, 23, 42, 0.88); color: #fff;
+      padding: 12px 20px; border-radius: 12px; font-size: 14px;
       backdrop-filter: blur(8px);
     }
 
-    /* 1. หน้าเมนูต้อนรับ */
+    /* 1. หน้าต้อนรับ */
     #welcome-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
+      position: fixed; inset: 0; z-index: 9999;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
+      color: #fff; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
     .welcome-card {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 20px;
-      padding: 28px 22px;
-      max-width: 400px;
-      width: 100%;
+      border-radius: 20px; padding: 26px 20px; max-width: 400px; width: 100%;
       backdrop-filter: blur(10px);
     }
-    .welcome-card h1 { margin: 0 0 8px; font-size: 22px; color: #38bdf8; }
-    .welcome-card p { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #cbd5e1; }
+    .welcome-card h1 { margin: 0 0 6px; font-size: 22px; color: #38bdf8; }
+    .welcome-card p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #cbd5e1; }
     .guide-list {
-      text-align: left;
-      background: rgba(0, 0, 0, 0.25);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      font-size: 13.5px;
-      color: #e2e8f0;
-      line-height: 1.7;
+      text-align: left; background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 18px;
+      font-size: 13px; color: #e2e8f0; line-height: 1.75;
     }
     #start-btn {
-      width: 100%;
-      padding: 14px 20px;
-      font-size: 16px;
-      font-weight: bold;
-      color: #ffffff;
-      background: #0284c7;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
+      width: 100%; padding: 14px; font-size: 16px; font-weight: bold;
+      color: #fff; background: #0284c7; border: none; border-radius: 12px; cursor: pointer;
     }
     #start-btn:active { transform: scale(0.98); background: #0369a1; }
 
-    /* 2. แถบขั้นตอน 5E ด้านบน */
+    /* 2. แถบ 5E ด้านบน */
     #five-e-wrapper {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1000;
-      display: none;
-      width: 94%;
-      max-width: 440px;
-      flex-direction: column;
-      gap: 8px;
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 1000; display: none; width: 94%; max-width: 440px;
+      flex-direction: column; gap: 8px;
     }
     .step-tabs {
-      display: flex;
-      gap: 5px;
-      background: rgba(15, 23, 42, 0.85);
-      padding: 6px;
-      border-radius: 12px;
-      backdrop-filter: blur(8px);
+      display: flex; gap: 4px; background: rgba(15, 23, 42, 0.88);
+      padding: 5px; border-radius: 12px; backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.15);
     }
     .step-tab {
-      flex: 1;
-      padding: 8px 3px;
-      font-size: 12px;
-      font-weight: bold;
-      color: #cbd5e1;
-      background: transparent;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
+      flex: 1; padding: 8px 2px; font-size: 11.5px; font-weight: bold;
+      color: #cbd5e1; background: transparent; border: none;
+      border-radius: 8px; cursor: pointer; white-space: nowrap;
     }
-    .step-tab.active {
-      background: #0284c7;
-      color: #ffffff;
-    }
+    .step-tab.active { background: #0284c7; color: #fff; }
     #step-card {
-      background: rgba(15, 23, 42, 0.88);
-      color: #ffffff;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(8px);
-      font-size: 13.5px;
-      line-height: 1.5;
+      background: rgba(15, 23, 42, 0.9); color: #fff;
+      padding: 11px 14px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px); font-size: 13px; line-height: 1.5;
     }
-    .step-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-    .step-header strong { color: #38bdf8; font-size: 14px; }
+    .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .step-header strong { color: #38bdf8; font-size: 13.5px; }
     #toggle-card-btn {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 11px;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.15); color: #fff; border: none;
+      border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer;
     }
 
-    /* 3. แถบปุ่มควบคุมด้านล่าง */
+    /* 3. หมุด Hotspot 7 จุด (แสดงเฉพาะขั้นที่ 2) */
+    #hotspot-layer {
+      position: fixed; inset: 0; z-index: 400; pointer-events: none; display: none;
+    }
+    .hotspot-pin {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 30px; height: 30px; border-radius: 50%;
+      color: #fff; font-weight: bold; font-size: 13px;
+      border: 2px solid #fff; cursor: pointer; pointer-events: auto;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      animation: pinPulse 1.8s infinite;
+    }
+    .hotspot-pin.selected { transform: translate(-50%, -50%) scale(1.22); }
+    @keyframes pinPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      60% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+    }
+
+    /* การ์ดแสดงรายละเอียดเมื่อกดหมุดในขั้นที่ 2 */
+    #hotspot-popup {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      z-index: 1050; width: 92%; max-width: 420px; display: none;
+      background: rgba(15, 23, 42, 0.94); color: #fff;
+      border-radius: 14px; padding: 14px 16px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      backdrop-filter: blur(10px);
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .popup-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .popup-badge {
+      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; color: #fff;
+    }
+    .popup-close {
+      background: rgba(255, 255, 255, 0.15); color: #fff; border: none;
+      width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 13px;
+    }
+    #popup-title { margin: 0 0 4px; font-size: 15px; color: #f8fafc; }
+    #popup-desc { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+
+    /* 4. หน้าสรุปขั้นที่ 5 (ประเมินผล) */
+    #evaluate-overlay {
+      position: fixed; inset: 0; z-index: 900; display: none;
+      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 95px 18px 85px;
+    }
+    .eval-card {
+      background: #1e293b; color: #fff; width: 100%; max-width: 420px;
+      max-height: 100%; overflow-y: auto; border-radius: 16px; padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .eval-card h2 { margin: 0 0 6px; font-size: 17px; color: #38bdf8; }
+    .eval-card p { margin: 0 0 12px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    .eval-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .eval-list li {
+      background: rgba(15, 23, 42, 0.65); padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; display: flex; align-items: center; gap: 10px;
+      border-left: 4px solid #38bdf8;
+    }
+
+    /* 5. ปุ่มควบคุมด้านล่าง */
     #ar-controls {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1000;
-      display: none;
-      gap: 6px;
-      width: 94%;
-      max-width: 440px;
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 1000; display: none; gap: 6px; width: 94%; max-width: 440px;
     }
     .ar-btn {
-      flex: 1;
-      padding: 12px 8px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #ffffff;
-      background: rgba(15, 23, 42, 0.88);
+      flex: 1; padding: 12px 8px; font-size: 13px; font-weight: bold;
+      color: #fff; background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 12px;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
+      border-radius: 12px; cursor: pointer; backdrop-filter: blur(6px);
       white-space: nowrap;
     }
     .ar-btn.primary { background: #10b981; border-color: #10b981; }
-    .ar-btn.active-mode { background: #0284c7; border-color: #38bdf8; }
+    .ar-btn.scan-cta { background: #0284c7; border-color: #38bdf8; }
     .ar-btn:active { transform: scale(0.96); }
   </style>
 </head>
 
 <body>
-  <!-- หน้าเมนูต้อนรับ -->
+  <!-- หน้าต้อนรับ -->
   <div id="welcome-screen">
     <div class="welcome-card">
       <h1>AR เตรียมเครื่อง Filler</h1>
       <p>สื่อการเรียนรู้ AR ร่วมกับรูปแบบ 5E<br>สำหรับพนักงานแผนกบรรจุ</p>
       <div class="guide-list">
-        <div>🏢 <b>ห้องจำลอง 3 มิติ:</b> ตัวเครื่องวางติดพื้นห้องปิด</div>
-        <div>👆 <b>1 นิ้วลาก:</b> หมุนดูตัวเครื่องได้รอบด้าน</div>
-        <div>🤏 <b>2 นิ้วถ่าง/หุบ:</b> ซูมเข้า–ออก และเลื่อนมุมมอง</div>
-        <div>📚 <b>แถบด้านบน:</b> เลือกเรียนตามขั้น 5E (1–5)</div>
-        <div>📷 <b>ปุ่มกล้อง AR:</b> สลับไปใช้กล้องหลังหน้าเครื่องจริง</div>
+        <div>🏢 <b>ขั้น 1–2 (3D):</b> ดูโครงสร้างและคลิกสำรวจ 7 จุดวิกฤต</div>
+        <div>📷 <b>ขั้น 3–4 (AR):</b> ส่องป้ายการ์ดทั้ง 7 จุดที่หน้าเครื่องจริง</div>
+        <div>✅ <b>ขั้น 5:</b> ปิดสื่อ AR เพื่อลงมือปฏิบัติและประเมินทักษะ</div>
+        <div>👆 <b>ควบคุม 3D:</b> 1 นิ้วหมุน / 2 นิ้วซูมและเลื่อนมุม</div>
       </div>
-      <button id="start-btn">เริ่มใช้งาน AR</button>
+      <button id="start-btn">เริ่มใช้งาน</button>
     </div>
   </div>
 
-  <!-- พื้นหลังกล้องสด (แสดงเฉพาะตอนสลับเป็นโหมดกล้อง AR) -->
-  <video id="camera-feed" autoplay playsinline muted></video>
-
-  <!-- พื้นที่เรนเดอร์ 3 มิติ -->
+  <!-- ฉาก 3 มิติ -->
   <canvas id="three-canvas"></canvas>
-
-  <!-- ป้ายแจ้งสถานะโหลด -->
   <div id="loading-badge">กำลังโหลดโมเดลเครื่อง Filler...</div>
 
-  <!-- แถบขั้นตอน 5E -->
+  <!-- ชั้นหมุด Hotspot 7 จุด (ขั้นที่ 2) -->
+  <div id="hotspot-layer"></div>
+  <div id="hotspot-popup">
+    <div class="popup-top">
+      <span id="popup-badge" class="popup-badge">จุดที่ 1</span>
+      <button id="popup-close" class="popup-close">✕</button>
+    </div>
+    <h3 id="popup-title"></h3>
+    <p id="popup-desc"></p>
+  </div>
+
+  <!-- หน้าประเมินผล (ขั้นที่ 5) -->
+  <div id="evaluate-overlay">
+    <div class="eval-card">
+      <h2>ขั้นที่ 5: ประเมินผลการปฏิบัติงาน</h2>
+      <p>ปิดสื่อ AR แล้วลงมือเตรียมเครื่อง Filler จริงด้วยตนเองให้ครบทั้ง 7 ทักษะต่อไปนี้:</p>
+      <ul class="eval-list" id="eval-list"></ul>
+    </div>
+  </div>
+
+  <!-- แถบขั้นตอน 5E ด้านบน -->
   <div id="five-e-wrapper">
     <div class="step-tabs">
       <button class="step-tab active" data-step="0">1. กระตุ้น</button>
@@ -248,9 +226,7 @@
         <strong id="step-title">ขั้นที่ 1: สร้างความสนใจ (Engage)</strong>
         <button id="toggle-card-btn">ซ่อน</button>
       </div>
-      <div id="step-desc">
-        ลองใช้นิ้วหมุนและซูมดูเครื่อง Filler ที่ตั้งอยู่ในห้องบรรจุ และสังเกตความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต
-      </div>
+      <div id="step-desc"></div>
     </div>
   </div>
 
@@ -258,7 +234,7 @@
   <div id="ar-controls">
     <button id="door-btn" class="ar-btn primary">🚪 เปิดประตู</button>
     <button id="reset-btn" class="ar-btn">🔄 รีเซ็ต</button>
-    <button id="mode-btn" class="ar-btn">📷 กล้อง AR</button>
+    <button id="go-ar-btn" class="ar-btn scan-cta">📷 สแกน AR 7 จุด</button>
   </div>
 
   <script type="module">
@@ -268,58 +244,151 @@
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+    // =========================================================================
+    // [แก้ไขข้อมูลตรงนี้ได้] ข้อมูล 7 จุดสำหรับหมุด 3D (ขั้นที่ 2) และหน้าประเมิน (ขั้นที่ 5)
+    // ค่า pos: [x, y, z] เป็นสัดส่วนเทียบขนาดตัวเครื่อง (-0.5 ถึง 0.5 สำหรับ x,z และ 0 ถึง 1 สำหรับ y)
+    // =========================================================================
+    const HOTSPOTS_DATA = [
+      {
+        id: 1, color: '#3b82f6',
+        title: 'ตรวจสอบสภาพเครื่องจักร',
+        desc: 'สำรวจสภาพภายนอกตัวเครื่อง ประตูนิรภัย เกจวัดแรงดัน และความพร้อมก่อนเดินเครื่อง',
+        pos: [-0.35, 0.55, 0.48]
+      },
+      {
+        id: 2, color: '#14b8a6',
+        title: 'ตรวจสอบระบบแหล่งจ่ายพลังงานหลัก',
+        desc: 'ตรวจสอบเบรกเกอร์ไฟฟ้าหลัก ระบบลมหลัก และวาล์วแหล่งจ่ายพลังงานต่างๆ',
+        pos: [-0.45, 0.35, 0.20]
+      },
+      {
+        id: 3, color: '#f97316',
+        title: 'ตรวจสอบค่าพารามิเตอร์พื้นฐานของเครื่องจักร',
+        desc: 'สังเกตตำแหน่งเกจและจุดอ่านค่าพารามิเตอร์พื้นฐาน เช่น แรงดันลมและแรงดันระบบ',
+        pos: [0.0, 0.68, 0.46]
+      },
+      {
+        id: 4, color: '#a855f7',
+        title: 'ตรวจสอบความสมบูรณ์และความสะอาดของชิ้นส่วนเครื่องจักร',
+        desc: 'ลองกด "เปิดประตู" เพื่อสำรวจบริเวณหัวบรรจุ ซีลยาง รางลำเลียง และความสะอาดภายใน',
+        pos: [0.0, 0.45, 0.10]
+      },
+      {
+        id: 5, color: '#ef4444',
+        title: 'เปิดใช้งานระบบควบคุมและฟังก์ชันพื้นฐาน',
+        desc: 'ตำแหน่งตู้ควบคุม ปุ่มหยุดฉุกเฉิน (E-Stop) และสวิตช์เปิดระบบควบคุมหลัก',
+        pos: [0.42, 0.58, 0.46]
+      },
+      {
+        id: 6, color: '#10b981',
+        title: 'เตรียมความพร้อมและทดสอบการทำงานเบื้องต้น',
+        desc: 'ตำแหน่งหน้าจอควบคุม (HMI) สำหรับตรวจสอบสถานะพร้อมเดินเครื่องและทดสอบเบื้องต้น',
+        pos: [0.42, 0.72, 0.46]
+      },
+      {
+        id: 7, color: '#eab308',
+        title: 'ตั้งค่าโหมดและเงื่อนไขการผลิต',
+        desc: 'ตั้งค่าเลือกสูตรขนาดกระป๋อง โหมดการทำงาน และเงื่อนไขการผลิตบนหน้าจอ HMI',
+        pos: [0.42, 0.44, 0.46]
+      }
+    ];
+
+    const STEPS_5E = {
+      0: {
+        title: 'ขั้นที่ 1: สร้างความสนใจ (Engage)',
+        desc: 'หมุนและซูมดูภาพรวมเครื่อง Filler ในห้องบรรจุ กดปุ่ม "เปิดประตู" เพื่อสังเกตโครงสร้างภายในก่อนเริ่มเรียนรู้การเตรียมเครื่อง'
+      },
+      1: {
+        title: 'ขั้นที่ 2: สำรวจและค้นหา (Explore)',
+        desc: 'แตะที่หมุดตัวเลข 1–7 บนตัวเครื่อง เพื่อสำรวจตำแหน่งจุดวิกฤตทั้ง 7 ทักษะ ก่อนออกไปสแกน AR ที่หน้าเครื่องจริง'
+      },
+      4: {
+        title: 'ขั้นที่ 5: ประเมินผล (Evaluate)',
+        desc: 'ลงมือเตรียมเครื่อง Filler จริงด้วยตนเองโดยไม่ใช้สื่อ AR เพื่อประเมินทักษะการปฏิบัติงานครบทั้ง 7 ข้อ'
+      }
+    };
+
     const welcomeScreen = document.getElementById('welcome-screen');
     const startBtn = document.getElementById('start-btn');
-    const cameraFeed = document.getElementById('camera-feed');
     const canvas = document.getElementById('three-canvas');
     const loadingBadge = document.getElementById('loading-badge');
     const fiveEWrapper = document.getElementById('five-e-wrapper');
     const arControls = document.getElementById('ar-controls');
     const doorBtn = document.getElementById('door-btn');
     const resetBtn = document.getElementById('reset-btn');
-    const modeBtn = document.getElementById('mode-btn');
-
-    // --- 1. UI เนื้อหา 5E ทั้ง 5 ขั้น ---
-    const stepsData = [
-      {
-        title: 'ขั้นที่ 1: สร้างความสนใจ (Engage)',
-        desc: 'ลองใช้นิ้วหมุนและซูมดูเครื่อง Filler ที่ตั้งอยู่ในห้องบรรจุ และสังเกตความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต'
-      },
-      {
-        title: 'ขั้นที่ 2: สำรวจและค้นหา (Explore)',
-        desc: 'หมุนและซูมเข้าใกล้ดูจุดต่างๆ ลองกดปุ่ม "เปิดประตู" เพื่อสำรวจตำแหน่งอุปกรณ์และจุดตรวจสอบภายในเครื่อง'
-      },
-      {
-        title: 'ขั้นที่ 3: อธิบายและลงข้อสรุป (Explain)',
-        desc: 'ศึกษาขั้นตอนและลำดับการเตรียมเครื่อง Filler ตามมาตรฐาน Work Instruction (WI) เพื่อความปลอดภัยและถูกต้อง'
-      },
-      {
-        title: 'ขั้นที่ 4: ขยายความรู้ (Elaborate)',
-        desc: 'นำความรู้ไปฝึกปฏิบัติที่หน้าเครื่อง Filler จริง สามารถกดปุ่ม "กล้อง AR" เพื่อเปิดเทียบทบทวนตำแหน่งได้ทันที'
-      },
-      {
-        title: 'ขั้นที่ 5: ประเมินผล (Evaluate)',
-        desc: 'ลงมือเตรียมเครื่อง Filler จริงด้วยตนเองโดยไม่ใช้สื่อ AR เพื่อประเมินทักษะการปฏิบัติงาน'
-      }
-    ];
-
+    const goArBtn = document.getElementById('go-ar-btn');
+    const hotspotLayer = document.getElementById('hotspot-layer');
+    const hotspotPopup = document.getElementById('hotspot-popup');
+    const popupBadge = document.getElementById('popup-badge');
+    const popupTitle = document.getElementById('popup-title');
+    const popupDesc = document.getElementById('popup-desc');
+    const popupClose = document.getElementById('popup-close');
+    const evaluateOverlay = document.getElementById('evaluate-overlay');
+    const evalList = document.getElementById('eval-list');
     const stepTabs = document.querySelectorAll('.step-tab');
     const stepTitle = document.getElementById('step-title');
     const stepDesc = document.getElementById('step-desc');
     const toggleCardBtn = document.getElementById('toggle-card-btn');
+
+    let currentStep = 0;
     let isDescVisible = true;
+    let modelBounds = null;
+    const hotspotElements = [];
+
+    // สร้างรายการประเมินขั้นที่ 5
+    HOTSPOTS_DATA.forEach((item) => {
+      const li = document.createElement('li');
+      li.style.borderLeftColor = item.color;
+      li.innerHTML = `<strong style="color:${item.color};white-space:nowrap;">จุดที่ ${item.id}</strong><span>${item.title}</span>`;
+      evalList.appendChild(li);
+    });
+
+    // สร้างปุ่มหมุด Hotspot 1-7
+    HOTSPOTS_DATA.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.className = 'hotspot-pin';
+      btn.textContent = item.id;
+      btn.style.background = item.color;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hotspotElements.forEach((h) => h.el.classList.remove('selected'));
+        btn.classList.add('selected');
+        popupBadge.textContent = `จุดที่ ${item.id}`;
+        popupBadge.style.background = item.color;
+        popupTitle.textContent = item.title;
+        popupDesc.textContent = item.desc;
+        hotspotPopup.style.display = 'block';
+      });
+      hotspotLayer.appendChild(btn);
+      hotspotElements.push({ el: btn, data: item, worldPos: new THREE.Vector3() });
+    });
+
+    popupClose.addEventListener('click', () => {
+      hotspotPopup.style.display = 'none';
+      hotspotElements.forEach((h) => h.el.classList.remove('selected'));
+    });
+
+    function setStep(idx) {
+      // ขั้นที่ 3 (index 2) และขั้นที่ 4 (index 3) สลับไปหน้ากล้อง MindAR
+      if (idx === 2 || idx === 3) {
+        window.location.href = `./ar-scan.html?step=${idx}`;
+        return;
+      }
+      currentStep = idx;
+      stepTabs.forEach((t) => t.classList.toggle('active', Number(t.dataset.step) === idx));
+      stepTitle.textContent = STEPS_5E[idx].title;
+      stepDesc.textContent = STEPS_5E[idx].desc;
+      stepDesc.style.display = 'block';
+      toggleCardBtn.textContent = 'ซ่อน';
+      isDescVisible = true;
+
+      hotspotLayer.style.display = idx === 1 ? 'block' : 'none';
+      if (idx !== 1) hotspotPopup.style.display = 'none';
+      evaluateOverlay.style.display = idx === 4 ? 'flex' : 'none';
+    }
 
     stepTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        stepTabs.forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
-        const idx = tab.getAttribute('data-step');
-        stepTitle.textContent = stepsData[idx].title;
-        stepDesc.textContent = stepsData[idx].desc;
-        stepDesc.style.display = 'block';
-        toggleCardBtn.textContent = 'ซ่อน';
-        isDescVisible = true;
-      });
+      tab.addEventListener('click', () => setStep(Number(tab.dataset.step)));
     });
 
     toggleCardBtn.addEventListener('click', () => {
@@ -328,21 +397,34 @@
       toggleCardBtn.textContent = isDescVisible ? 'ซ่อน' : 'ดูเพิ่ม';
     });
 
-    startBtn.addEventListener('click', () => {
+    goArBtn.addEventListener('click', () => {
+      window.location.href = './ar-scan.html?step=2';
+    });
+
+    function enterApp(initialStep = 0) {
       welcomeScreen.style.display = 'none';
       fiveEWrapper.style.display = 'flex';
       arControls.style.display = 'flex';
-    });
+      setStep(initialStep);
+    }
 
-    // --- 2. ตั้งค่าฉาก Three.js ---
+    startBtn.addEventListener('click', () => enterApp(0));
+
+    // เช็กว่ากลับมาจากหน้า ar-scan.html หรือไม่ (ถ้าใช่ให้ข้ามหน้าต้อนรับ)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('step')) {
+      const requested = Number(urlParams.get('step'));
+      if ([0, 1, 4].includes(requested)) enterApp(requested);
+    }
+
+    // --- ฉาก Three.js (ห้องคลีนรูม + เครื่อง Filler วางติดพื้น) ---
     const scene = new THREE.Scene();
-    const roomBgColor = new THREE.Color(0xdbe3ec);
-    scene.background = roomBgColor;
+    scene.background = new THREE.Color(0xdbe3ec);
 
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 60);
     camera.position.set(0, 2.2, 5.4);
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -351,13 +433,10 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    // แสงสะท้อนสำหรับผิวสแตนเลสของเครื่อง Filler
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    // แสงในห้องปิด
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.9);
-    scene.add(hemiLight);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.9));
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
     keyLight.position.set(4.5, 8.5, 5.5);
@@ -377,80 +456,34 @@
     fillLight.position.set(-5, 4, -5);
     scene.add(fillLight);
 
-    // --- 3. ฟังก์ชันวาดลวดลายพื้นและผนังห้องคลีนรูม ---
     function createFloorTexture() {
       const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 512;
+      c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
-
-      ctx.fillStyle = '#c8d3df';
-      ctx.fillRect(0, 0, 512, 512);
-
-      for (let i = 0; i < 900; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(71,85,105,0.06)';
-        ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
-      }
-
-      ctx.strokeStyle = '#9aa8b8';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(0, 0, 512, 512);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
+      ctx.fillStyle = '#c8d3df'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#9aa8b8'; ctx.lineWidth = 4; ctx.strokeRect(0, 0, 512, 512);
+      ctx.lineWidth = 2; ctx.beginPath();
       ctx.moveTo(256, 0); ctx.lineTo(256, 512);
-      ctx.moveTo(0, 256); ctx.lineTo(512, 256);
-      ctx.stroke();
-
+      ctx.moveTo(0, 256); ctx.lineTo(512, 256); ctx.stroke();
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(9, 9);
       return tex;
     }
 
     function createWallTexture() {
       const c = document.createElement('canvas');
-      c.width = 1024;
-      c.height = 512;
+      c.width = 1024; c.height = 512;
       const ctx = c.getContext('2d');
-
       const grad = ctx.createLinearGradient(0, 0, 0, 512);
-      grad.addColorStop(0, '#f1f5f9');
-      grad.addColorStop(0.85, '#e2e8f0');
-      grad.addColorStop(1, '#cbd5e1');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1024, 512);
-
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 3;
-      for (let x = 0; x <= 1024; x += 128) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, 512);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = '#bfdbfe';
-      ctx.globalAlpha = 0.45;
-      ctx.fillRect(96, 175, 832, 135);
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(96, 175, 832, 135);
-      ctx.lineWidth = 4;
-      for (let x = 304; x < 900; x += 208) {
-        ctx.beginPath();
-        ctx.moveTo(x, 175);
-        ctx.lineTo(x, 310);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(0, 468, 1024, 44);
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(0, 468, 1024, 6);
-
+      grad.addColorStop(0, '#f1f5f9'); grad.addColorStop(0.85, '#e2e8f0'); grad.addColorStop(1, '#cbd5e1');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+      for (let x = 0; x <= 1024; x += 128) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(191,219,254,0.45)'; ctx.fillRect(96, 175, 832, 135);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6; ctx.strokeRect(96, 175, 832, 135);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(0, 468, 1024, 44);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
@@ -458,87 +491,45 @@
 
     function createFloorPad(width, depth) {
       const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 512;
+      c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
-
-      ctx.fillStyle = '#b6c4d3';
-      ctx.fillRect(0, 0, 512, 512);
-
-      ctx.strokeStyle = '#eab308';
-      ctx.lineWidth = 24;
-      ctx.strokeRect(18, 18, 476, 476);
-
+      ctx.fillStyle = '#b6c4d3'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#eab308'; ctx.lineWidth = 24; ctx.strokeRect(18, 18, 476, 476);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      const mat = new THREE.MeshStandardMaterial({
-        map: tex,
-        roughness: 0.65,
-        metalness: 0.05
-      });
-      const pad = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), mat);
+      const pad = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, depth),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.05 })
+      );
       pad.rotation.x = -Math.PI / 2;
       pad.position.y = 0.004;
       pad.receiveShadow = true;
       return pad;
     }
 
-    // --- 4. ประกอบห้องปิด 3 มิติ ---
     const roomGroup = new THREE.Group();
-    const roomSize = 18;
-    const roomHeight = 6.5;
+    const roomSize = 18, roomHeight = 6.5, halfRoom = roomSize / 2;
 
-    const floorMat = new THREE.MeshStandardMaterial({
-      map: createFloorTexture(),
-      roughness: 0.58,
-      metalness: 0.06
-    });
-    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, roomSize), floorMat);
+    const floorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(roomSize, roomSize),
+      new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.58, metalness: 0.06 })
+    );
     floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.y = 0;
     floorMesh.receiveShadow = true;
     roomGroup.add(floorMesh);
 
-    const wallTex = createWallTexture();
-    const wallMat = new THREE.MeshStandardMaterial({
-      map: wallTex,
-      roughness: 0.85,
-      metalness: 0.02
-    });
-    const halfRoom = roomSize / 2;
-    const wallConfigs = [
+    const wallMat = new THREE.MeshStandardMaterial({ map: createWallTexture(), roughness: 0.85 });
+    [
       { pos: [0, roomHeight / 2, -halfRoom], rotY: 0 },
       { pos: [0, roomHeight / 2, halfRoom], rotY: Math.PI },
       { pos: [-halfRoom, roomHeight / 2, 0], rotY: Math.PI / 2 },
       { pos: [halfRoom, roomHeight / 2, 0], rotY: -Math.PI / 2 }
-    ];
-    wallConfigs.forEach(({ pos, rotY }) => {
+    ].forEach(({ pos, rotY }) => {
       const wall = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, roomHeight), wallMat);
       wall.position.set(pos[0], pos[1], pos[2]);
       wall.rotation.y = rotY;
       wall.receiveShadow = true;
       roomGroup.add(wall);
-    });
-
-    const doorFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(2.6, 3.0, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 })
-    );
-    doorFrame.position.set(0, 1.5, -halfRoom + 0.04);
-    roomGroup.add(doorFrame);
-
-    const doorPanelMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.4, metalness: 0.15 });
-    const leftDoor = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.86, 0.1), doorPanelMat);
-    leftDoor.position.set(-0.61, 1.43, -halfRoom + 0.05);
-    const rightDoor = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.86, 0.1), doorPanelMat);
-    rightDoor.position.set(0.61, 1.43, -halfRoom + 0.05);
-    roomGroup.add(leftDoor, rightDoor);
-
-    const doorWindowMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.15, metalness: 0.3 });
-    [-0.61, 0.61].forEach((xPos) => {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.65, 0.12), doorWindowMat);
-      win.position.set(xPos, 1.9, -halfRoom + 0.06);
-      roomGroup.add(win);
     });
 
     const ceiling = new THREE.Mesh(
@@ -548,68 +539,38 @@
     ceiling.rotation.x = Math.PI / 2;
     ceiling.position.y = roomHeight;
     roomGroup.add(ceiling);
-
-    const lightPanelMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([lx, lz]) => {
-      const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), lightPanelMat);
-      panel.rotation.x = Math.PI / 2;
-      panel.position.set(lx, roomHeight - 0.02, lz);
-      roomGroup.add(panel);
-    });
-
     scene.add(roomGroup);
 
-    // พื้นรับเงาโปร่งใส (แสดงเฉพาะตอนสลับไปโหมดกล้อง AR)
-    const arShadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(18, 18),
-      new THREE.ShadowMaterial({ opacity: 0.42 })
-    );
-    arShadowPlane.rotation.x = -Math.PI / 2;
-    arShadowPlane.position.y = 0;
-    arShadowPlane.receiveShadow = true;
-    arShadowPlane.visible = false;
-    scene.add(arShadowPlane);
-
-    // --- 5. ตั้งค่ากล้อง: หมุนได้ครบ 360° + ซูมเข้า-ออกใกล้ๆ + เลื่อนมุมได้ ---
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.enableRotate = true; // 1 นิ้วหมุนดูได้รอบเครื่อง
-    controls.enableZoom = true;   // 2 นิ้วถ่าง-หุบ ซูมเข้า-ออก
-    controls.enablePan = true;    // 2 นิ้วลากเลื่อนจุดโฟกัสเวลาซูมใกล้
-    controls.minDistance = 0.8;   // ซูมเข้าไปดูรายละเอียดใกล้ๆ ได้
-    controls.maxDistance = 7.4;   // ถอยออกไม่ให้ทะลุกำแพง
+    controls.enablePan = true;
+    controls.minDistance = 0.8;
+    controls.maxDistance = 7.4;
     controls.minPolarAngle = 0.25;
-    controls.maxPolarAngle = Math.PI / 2 - 0.04; // กันมุดลงใต้พื้น
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
 
     let defaultTarget = new THREE.Vector3(0, 1.0, 0);
     let defaultCamPos = new THREE.Vector3(0, 2.0, 5.2);
 
-    // --- 6. โหลดโมเดลเครื่อง Filler และวางให้ฐานติดพื้นพอดี ---
     const loader = new GLTFLoader();
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
     loader.setDRACOLoader(dracoLoader);
 
-    let mixer = null;
-    let actions = [];
-    let isDoorOpen = false;
+    let mixer = null, actions = [], isDoorOpen = false;
 
     loader.load(
       './filler.glb',
       (gltf) => {
         const model = gltf.scene;
         model.traverse((child) => {
-          if (child.isMesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-          }
+          if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
         });
 
         const rawBox = new THREE.Box3().setFromObject(model);
         const rawSize = rawBox.getSize(new THREE.Vector3());
-        const maxRawDim = Math.max(rawSize.x, rawSize.y, rawSize.z) || 1;
-        const normScale = 3.2 / maxRawDim;
+        const normScale = 3.2 / (Math.max(rawSize.x, rawSize.y, rawSize.z) || 1);
         model.scale.setScalar(normScale);
 
         model.updateMatrixWorld(true);
@@ -617,16 +578,17 @@
         const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
         const scaledSize = scaledBox.getSize(new THREE.Vector3());
 
-        // วางขอบล่างสุดแนบพื้น y = 0 และอยู่กึ่งกลางห้อง
-        model.position.set(
-          -scaledCenter.x,
-          -scaledBox.min.y,
-          -scaledCenter.z
-        );
+        model.position.set(-scaledCenter.x, -scaledBox.min.y, -scaledCenter.z);
         scene.add(model);
 
-        const pad = createFloorPad(scaledSize.x + 1.0, scaledSize.z + 1.0);
-        roomGroup.add(pad);
+        roomGroup.add(createFloorPad(scaledSize.x + 1.0, scaledSize.z + 1.0));
+        modelBounds = scaledSize;
+
+        // คำนวณตำแหน่ง 3D ของหมุด Hotspot ทั้ง 7 จุดเทียบกับขนาดตัวเครื่อง
+        hotspotElements.forEach((h) => {
+          const [rx, ry, rz] = h.data.pos;
+          h.worldPos.set(rx * scaledSize.x, ry * scaledSize.y, rz * scaledSize.z);
+        });
 
         const targetY = scaledSize.y * 0.45;
         const aspectFactor = window.innerWidth < window.innerHeight ? 1.3 : 1.0;
@@ -634,7 +596,6 @@
 
         defaultTarget.set(0, targetY, 0);
         defaultCamPos.set(0, targetY + 0.9, camDist);
-
         controls.target.copy(defaultTarget);
         camera.position.copy(defaultCamPos);
         controls.update();
@@ -648,23 +609,17 @@
             return action;
           });
         }
-
         loadingBadge.style.display = 'none';
       },
       undefined,
-      (err) => {
-        console.error('โหลด filler.glb ไม่สำเร็จ:', err);
-        loadingBadge.textContent = 'โหลดไฟล์ filler.glb ไม่สำเร็จ กรุณาตรวจสอบชื่อไฟล์';
-      }
+      () => { loadingBadge.textContent = 'โหลดไฟล์ filler.glb ไม่สำเร็จ'; }
     );
 
-    // --- 7. ปุ่มเปิด-ปิดประตู ---
     doorBtn.addEventListener('click', () => {
       if (actions.length === 0) return;
       isDoorOpen = !isDoorOpen;
       actions.forEach((action) => {
-        action.enabled = true;
-        action.paused = false;
+        action.enabled = true; action.paused = false;
         if (isDoorOpen) {
           action.timeScale = 1;
           if (action.time >= action.getClip().duration) action.time = 0;
@@ -677,67 +632,40 @@
       doorBtn.textContent = isDoorOpen ? '🚪 ปิดประตู' : '🚪 เปิดประตู';
     });
 
-    // --- 8. ปุ่มรีเซ็ตมุมกล้อง ---
     resetBtn.addEventListener('click', () => {
       controls.target.copy(defaultTarget);
       camera.position.copy(defaultCamPos);
       controls.update();
     });
 
-    // --- 9. ปุ่มสลับโหมด ห้องปิด 3D <-> กล้อง AR ---
-    let isCameraMode = false;
-    let mediaStream = null;
+    const clock = new THREE.Clock();
+    const tempVec = new THREE.Vector3();
 
-    function stopCameraStream() {
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((track) => track.stop());
-        mediaStream = null;
-      }
-      cameraFeed.srcObject = null;
-      cameraFeed.style.display = 'none';
+    function updateHotspots() {
+      if (currentStep !== 1 || !modelBounds) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      hotspotElements.forEach((item) => {
+        tempVec.copy(item.worldPos).project(camera);
+        if (tempVec.z > 1) {
+          item.el.style.display = 'none';
+        } else {
+          item.el.style.display = 'flex';
+          item.el.style.left = `${(tempVec.x * 0.5 + 0.5) * w}px`;
+          item.el.style.top = `${(-tempVec.y * 0.5 + 0.5) * h}px`;
+        }
+      });
     }
 
-    modeBtn.addEventListener('click', async () => {
-      if (!isCameraMode) {
-        try {
-          mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' } },
-            audio: false
-          });
-          cameraFeed.srcObject = mediaStream;
-          cameraFeed.style.display = 'block';
-          scene.background = null;
-          roomGroup.visible = false;
-          arShadowPlane.visible = true;
-          isCameraMode = true;
-          modeBtn.textContent = '🏢 ห้องปิด';
-          modeBtn.classList.add('active-mode');
-        } catch (err) {
-          alert('ไม่สามารถเปิดกล้องได้ในอุปกรณ์หรือเบราว์เซอร์นี้ (แสดงในห้องปิด 3 มิติแทน)');
-        }
-      } else {
-        stopCameraStream();
-        scene.background = roomBgColor;
-        roomGroup.visible = true;
-        arShadowPlane.visible = false;
-        isCameraMode = false;
-        modeBtn.textContent = '📷 กล้อง AR';
-        modeBtn.classList.remove('active-mode');
-      }
-    });
-
-    // --- 10. ลูปเรนเดอร์และคุมขอบเขตกล้อง ---
-    const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-      if (mixer) mixer.update(delta);
+      if (mixer) mixer.update(clock.getDelta());
       controls.target.x = THREE.MathUtils.clamp(controls.target.x, -1.8, 1.8);
       controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0.25, 3.0);
       controls.target.z = THREE.MathUtils.clamp(controls.target.z, -1.8, 1.8);
       controls.update();
       if (camera.position.y < 0.25) camera.position.y = 0.25;
       renderer.render(scene, camera);
+      updateHotspots();
     }
     animate();
 
