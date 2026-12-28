@@ -5,12 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AR Training - เครื่อง Filler (5E)</title>
 
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <!-- โหลด model-viewer -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { margin: 0; overflow: hidden; background: #0f172a; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      /* พื้นหลังจำลองห้องคลีนรูม (ผนังสว่างด้านบน + พื้นห้องด้านล่าง) */
+      background: linear-gradient(
+        180deg,
+        #e2e8f0 0%,
+        #f8fafc 45%,
+        #cbd5e1 62%,
+        #94a3b8 63%,
+        #cbd5e1 100%
+      );
+    }
+
+    /* กล้องหลังแบบเต็มจอ (พื้นหลัง AR) */
+    #camera-feed {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        #e2e8f0 0%,
+        #f8fafc 45%,
+        #cbd5e1 62%,
+        #94a3b8 63%,
+        #cbd5e1 100%
+      );
+    }
+
+    /* ตัวแสดงโมเดล 3D ซ้อนทับกล้อง (พื้นหลังโปร่งใส) */
+    model-viewer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 2;
+      background-color: transparent;
+      --poster-color: transparent;
+    }
 
     /* 1. หน้าเมนูต้อนรับ */
     #welcome-screen {
@@ -58,6 +99,7 @@
       border-radius: 12px;
       cursor: pointer;
     }
+    #start-btn:active { transform: scale(0.98); background: #0369a1; }
 
     /* 2. แถบขั้นตอน 5E ด้านบน */
     #five-e-wrapper {
@@ -148,6 +190,7 @@
       backdrop-filter: blur(6px);
     }
     .ar-btn.primary { background: #10b981; border-color: #10b981; }
+    .ar-btn:active { transform: scale(0.96); }
   </style>
 </head>
 
@@ -158,7 +201,7 @@
       <h1>AR เตรียมเครื่อง Filler</h1>
       <p>สื่อการเรียนรู้ AR ร่วมกับรูปแบบ 5E<br>สำหรับพนักงานแผนกบรรจุ</p>
       <div class="guide-list">
-        <div>📷 <b>ส่องกล้อง:</b> เล็งไปที่ภาพมาร์กเกอร์</div>
+        <div>📱 <b>เปิดใช้งานทันที:</b> ไม่ต้องสแกน QR หรือภาพ</div>
         <div>📚 <b>แถบด้านบน:</b> เลือกเรียนตามขั้น 5E (1–5)</div>
         <div>👆 <b>1 นิ้วลาก:</b> หมุนดูรอบตัวเครื่อง</div>
         <div>🤏 <b>2 นิ้วถ่าง/หุบ:</b> ย่อ-ขยายขนาดเครื่อง</div>
@@ -167,6 +210,20 @@
       <button id="start-btn">เริ่มใช้งาน AR</button>
     </div>
   </div>
+
+  <!-- พื้นหลังกล้องสด (ถ้าไม่ได้เปิดกล้องจะแสดงพื้นหลังห้องคลีนรูมแทน) -->
+  <video id="camera-feed" autoplay playsinline muted></video>
+
+  <!-- โมเดล 3D เครื่อง Filler -->
+  <model-viewer
+    id="filler-viewer"
+    src="./filler.glb"
+    camera-controls
+    shadow-intensity="1"
+    exposure="1.1"
+    interaction-prompt="none"
+    camera-orbit="0deg 75deg 105%">
+  </model-viewer>
 
   <!-- แถบขั้นตอน 5E -->
   <div id="five-e-wrapper">
@@ -183,7 +240,7 @@
         <button id="toggle-card-btn">ซ่อน</button>
       </div>
       <div id="step-desc">
-        ส่องกล้องที่ภาพเพื่อดูโครงสร้างภายนอกของเครื่อง Filler และสังเกตความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต
+        สังเกตโครงสร้างภายนอกของเครื่อง Filler ผ่านสื่อ AR และทำความเข้าใจความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต
       </div>
     </div>
   </div>
@@ -194,49 +251,21 @@
     <button id="reset-btn" class="ar-btn">🔄 รีเซ็ตมุม</button>
   </div>
 
-  <!-- ฉาก MindAR -->
-  <a-scene
-    id="ar-scene"
-    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: yes;"
-    color-space="sRGB"
-    renderer="colorManagement: true, physicallyCorrectLights"
-    vr-mode-ui="enabled: false"
-    device-orientation-permission-ui="enabled: false">
-
-    <a-assets>
-      <a-asset-item id="fillerModel" src="./filler.glb"></a-asset-item>
-    </a-assets>
-
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <a-light type="ambient" intensity="1.2"></a-light>
-    <a-light type="directional" position="1 2 2" intensity="1.0"></a-light>
-
-    <a-entity mindar-image-target="targetIndex: 0">
-      <a-gltf-model
-        id="filler-entity"
-        src="#fillerModel"
-        position="0 0 0"
-        rotation="0 0 0"
-        scale="0.5 0.5 0.5">
-      </a-gltf-model>
-    </a-entity>
-  </a-scene>
-
   <script>
     const welcomeScreen = document.getElementById('welcome-screen');
     const startBtn = document.getElementById('start-btn');
+    const cameraFeed = document.getElementById('camera-feed');
+    const modelViewer = document.getElementById('filler-viewer');
     const fiveEWrapper = document.getElementById('five-e-wrapper');
     const arControls = document.getElementById('ar-controls');
     const doorBtn = document.getElementById('door-btn');
     const resetBtn = document.getElementById('reset-btn');
-    const sceneEl = document.getElementById('ar-scene');
-    const modelEl = document.getElementById('filler-entity');
 
-    // เนื้อหา 5E ทั้ง 5 ขั้น (แก้ไขข้อความตรงนี้ได้ตามต้องการ)
+    // เนื้อหา 5E ทั้ง 5 ขั้น
     const stepsData = [
       {
         title: 'ขั้นที่ 1: สร้างความสนใจ (Engage)',
-        desc: 'ส่องกล้องที่ภาพเพื่อดูโครงสร้างภายนอกของเครื่อง Filler และสังเกตความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต'
+        desc: 'สังเกตโครงสร้างภายนอกของเครื่อง Filler ผ่านสื่อ AR และทำความเข้าใจความสำคัญของการเตรียมเครื่องก่อนเริ่มเดินไลน์ผลิต'
       },
       {
         title: 'ขั้นที่ 2: สำรวจและค้นหา (Explore)',
@@ -248,7 +277,7 @@
       },
       {
         title: 'ขั้นที่ 4: ขยายความรู้ (Elaborate)',
-        desc: 'นำความรู้ไปฝึกปฏิบัติที่หน้าเครื่อง Filler จริง โดยใช้ AR นี้ช่วยทบทวนตำแหน่งและขั้นตอนเมื่อไม่มั่นใจ'
+        desc: 'นำความรู้ไปฝึกปฏิบัติที่หน้าเครื่อง Filler จริง โดยเปิด AR นี้เทียบเคียงเพื่อทบทวนตำแหน่งและขั้นตอนเมื่อไม่มั่นใจ'
       },
       {
         title: 'ขั้นที่ 5: ประเมินผล (Evaluate)',
@@ -281,100 +310,12 @@
       toggleCardBtn.textContent = isDescVisible ? 'ซ่อน' : 'ดูเพิ่ม';
     });
 
-    // ปุ่มเริ่มใช้งาน AR
-    startBtn.addEventListener('click', () => {
-      welcomeScreen.style.display = 'none';
-      fiveEWrapper.style.display = 'flex';
-      arControls.style.display = 'flex';
-      sceneEl.systems['mindar-image-system'].start();
-    });
-
-    // แอนิเมชัน เปิด-ปิดประตู
-    let mixer = null, actions = [], isDoorOpen = false;
-    const clock = new THREE.Clock();
-
-    modelEl.addEventListener('model-loaded', (e) => {
-      const model = e.detail.model;
-      const animations = model.animations || (e.detail.gltf && e.detail.gltf.animations) || [];
-      if (animations.length > 0) {
-        mixer = new THREE.AnimationMixer(model);
-        actions = animations.map((clip) => {
-          const action = mixer.clipAction(clip);
-          action.setLoop(THREE.LoopOnce);
-          action.clampWhenFinished = true;
-          return action;
+    // เปิดกล้องหลังเมื่อกดปุ่มเริ่มใช้งาน
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
         });
-      }
-    });
-
-    function animate() {
-      requestAnimationFrame(animate);
-      if (mixer) mixer.update(clock.getDelta());
-    }
-    animate();
-
-    doorBtn.addEventListener('click', () => {
-      if (actions.length === 0) return;
-      isDoorOpen = !isDoorOpen;
-      actions.forEach((action) => {
-        action.paused = false;
-        action.timeScale = isDoorOpen ? 1 : -1;
-        if (isDoorOpen && action.time === 0) action.reset();
-        action.play();
-      });
-      doorBtn.textContent = isDoorOpen ? '🚪 ปิดประตู' : '🚪 เปิดประตู';
-    });
-
-    // ควบคุมด้วยนิ้ว (1 นิ้วหมุน / 2 นิ้วซูม)
-    let isDragging = false, prevX = 0, prevY = 0;
-    let initialPinchDist = null, currentScale = 0.5;
-    let currentRotX = 0, currentRotY = 0;
-
-    function getTouchDist(touches) {
-      return Math.hypot(
-        touches[0].clientX - touches[1].clientX,
-        touches[0].clientY - touches[1].clientY
-      );
-    }
-
-    document.addEventListener('touchstart', (e) => {
-      if (e.target.closest('button') || e.target.closest('#five-e-wrapper') || welcomeScreen.style.display !== 'none') return;
-      if (e.touches.length === 1) {
-        isDragging = true;
-        prevX = e.touches[0].clientX;
-        prevY = e.touches[0].clientY;
-      } else if (e.touches.length === 2) {
-        isDragging = false;
-        initialPinchDist = getTouchDist(e.touches);
-      }
-    });
-
-    document.addEventListener('touchmove', (e) => {
-      if (e.target.closest('button') || e.target.closest('#five-e-wrapper') || welcomeScreen.style.display !== 'none') return;
-      if (e.touches.length === 1 && isDragging) {
-        currentRotY += (e.touches[0].clientX - prevX) * 0.6;
-        currentRotX += (e.touches[0].clientY - prevY) * 0.6;
-        modelEl.setAttribute('rotation', `${currentRotX} ${currentRotY} 0`);
-        prevX = e.touches[0].clientX;
-        prevY = e.touches[0].clientY;
-      } else if (e.touches.length === 2 && initialPinchDist) {
-        const newDist = getTouchDist(e.touches);
-        currentScale = Math.min(Math.max(currentScale * (newDist / initialPinchDist), 0.1), 3.0);
-        modelEl.setAttribute('scale', `${currentScale} ${currentScale} ${currentScale}`);
-        initialPinchDist = newDist;
-      }
-    });
-
-    document.addEventListener('touchend', () => {
-      isDragging = false;
-      initialPinchDist = null;
-    });
-
-    resetBtn.addEventListener('click', () => {
-      currentRotX = 0; currentRotY = 0; currentScale = 0.5;
-      modelEl.setAttribute('rotation', '0 0 0');
-      modelEl.setAttribute('scale', '0.5 0.5 0.5');
-    });
-  </script>
-</body>
-</html>
+        cameraFeed.srcObject = stream;
+      } catch (err) {
