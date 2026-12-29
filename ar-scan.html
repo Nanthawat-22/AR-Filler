@@ -213,15 +213,13 @@
 
     <!-- จุดที่ 1 (targetIndex: 0) -->
     <a-entity id="target-0" mindar-image-target="targetIndex: 0">
-      <a-image
-        id="overlay-0"
-        src="#img-p1-1"
-        position="0 0 0.05"
-        width="1.25"
-        height="1.66"
-        transparent="true"
-        alpha-test="0.05"
-      ></a-image>
+<a-image
+  id="overlay-0"
+  position="0 0 0.05"
+  width="1.25"
+  height="1.66"
+  material="src: ./guide1_1.png; shader: flat; transparent: true; alphaTest: 0.1;"
+></a-image>
     </a-entity>
 
     <!-- จุดที่ 2–7 (พร้อมเติมภาพ .png ทีหลัง) -->
@@ -247,15 +245,15 @@
 
   <script>
     // รายการภาพพื้นหลังใสของแต่ละจุด (เพิ่มภาพของจุดที่ 2–7 ได้ที่นี่)
-    const POINTS_DATA = [
-      { title: 'จุดที่ 1: ตรวจสอบสถานะการแจ้งเตือนของระบบ', slides: ['#img-p1-1', '#img-p1-2'] },
-      { title: 'จุดที่ 2', slides: [] },
-      { title: 'จุดที่ 3', slides: [] },
-      { title: 'จุดที่ 4', slides: [] },
-      { title: 'จุดที่ 5', slides: [] },
-      { title: 'จุดที่ 6', slides: [] },
-      { title: 'จุดที่ 7', slides: [] }
-    ];
+const POINTS_DATA = [
+  { title: 'จุดที่ 1: ตรวจสอบสถานะการแจ้งเตือนของระบบ', slides: ['./guide1_1.png', './guide1_2.png'] },
+  { title: 'จุดที่ 2', slides: [] },
+  { title: 'จุดที่ 3', slides: [] },
+  { title: 'จุดที่ 4', slides: [] },
+  { title: 'จุดที่ 5', slides: [] },
+  { title: 'จุดที่ 6', slides: [] },
+  { title: 'จุดที่ 7', slides: [] }
+];
 
     const sceneEl = document.getElementById('ar-scene');
     const startOverlay = document.getElementById('start-overlay');
@@ -280,7 +278,7 @@
         return;
       }
 
-      overlayEl.setAttribute('src', point.slides[currentSlideIdx]);
+      overlayEl.setAttribute('material', `src: ${point.slides[currentSlideIdx]}; shader: flat; transparent: true; alphaTest: 0.1;`);
       overlayEl.setAttribute('visible', 'true');
 
       if (point.slides.length > 1) {
