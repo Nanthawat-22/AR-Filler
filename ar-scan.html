@@ -19,7 +19,6 @@
       background: transparent;
     }
 
-    /* บังคับให้ภาพกล้องหลังบน iPad Safari แสดงอยู่ด้านหลัง UI */
     video {
       position: fixed !important;
       inset: 0 !important;
@@ -29,7 +28,6 @@
       z-index: -1 !important;
     }
 
-    /* แถบด้านบน */
     .top-bar {
       position: fixed;
       top: 12px;
@@ -63,7 +61,6 @@
       color: #ecfdf5;
     }
 
-    /* หน้าจอเริ่มก่อนเปิดกล้อง */
     #start-overlay {
       position: fixed;
       inset: 0;
@@ -78,19 +75,8 @@
       color: #f8fafc;
     }
 
-    #start-overlay h2 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      color: #38bdf8;
-    }
-
-    #start-overlay p {
-      margin: 0 0 20px;
-      font-size: 15px;
-      color: #cbd5e1;
-      max-width: 340px;
-      line-height: 1.5;
-    }
+    #start-overlay h2 { margin: 0 0 8px; font-size: 22px; color: #38bdf8; }
+    #start-overlay p { margin: 0 0 20px; font-size: 15px; color: #cbd5e1; max-width: 340px; line-height: 1.5; }
 
     #btn-start-ar {
       background: linear-gradient(135deg, #0284c7, #38bdf8);
@@ -104,12 +90,8 @@
       box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
     }
 
-    #btn-start-ar:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
+    #btn-start-ar:disabled { opacity: 0.6; cursor: wait; }
 
-    /* กรอบเล็งสแกนกลางจอ (ซ่อนอัตโนมัติเมื่อสแกนติด) */
     #scan-reticle {
       position: fixed;
       top: 50%;
@@ -124,7 +106,6 @@
       display: none;
     }
 
-    /* แถบควบคุมสไลด์เล็กๆ ด้านล่าง (ไม่บังกล้อง) */
     #slide-controls {
       position: fixed;
       bottom: 20px;
@@ -154,47 +135,31 @@
       cursor: pointer;
     }
 
-    .ctrl-btn:disabled {
-      background: #334155;
-      color: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    #slide-counter {
-      font-size: 14px;
-      font-weight: 700;
-      min-width: 56px;
-      text-align: center;
-      color: #38bdf8;
-    }
+    .ctrl-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+    #slide-counter { font-size: 14px; font-weight: 700; min-width: 56px; text-align: center; color: #38bdf8; }
   </style>
 </head>
 <body>
 
-  <!-- แถบด้านบน -->
   <div class="top-bar">
     <a href="./index.html" class="btn-back">← กลับหน้าหลัก</a>
     <div id="status-pill" class="status-pill">รอเปิดกล้อง...</div>
   </div>
 
-  <!-- หน้าจอเริ่ม -->
   <div id="start-overlay">
     <h2>สแกน AR 7 จุดเตรียมเครื่อง Filler</h2>
-    <p>กดปุ่มด้านล่างเพื่อเปิดกล้อง จากนั้นส่องไปที่ป้ายการ์ดจุดที่ 1–7 เพื่อให้ภาพคำแนะนำลอยขึ้นบนหน้าจอ</p>
+    <p>กดปุ่มด้านล่างเพื่อเปิดกล้อง จากนั้นส่องไปที่ป้ายการ์ดจุดที่ 1–7 เพื่อให้ภาพคำแนะนำลอยขึ้นรอบป้าย</p>
     <button id="btn-start-ar">📷 เปิดกล้องสแกน AR</button>
   </div>
 
-  <!-- กรอบเล็งสแกน -->
   <div id="scan-reticle"></div>
 
-  <!-- แถบสลับสไลด์ด้านล่าง -->
   <div id="slide-controls">
     <button id="btn-prev" class="ctrl-btn">◀ ก่อนหน้า</button>
     <span id="slide-counter">1 / 2</span>
     <button id="btn-next" class="ctrl-btn">ถัดไป ▶</button>
   </div>
 
-  <!-- ฉาก MindAR + A-Frame -->
   <a-scene
     id="ar-scene"
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no;"
@@ -203,57 +168,101 @@
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
-    <!-- พรีโหลดภาพพื้นหลังใส -->
-    <a-assets>
-      <img id="img-p1-1" src="./guide1_1.png" crossorigin="anonymous" />
-      <img id="img-p1-2" src="./guide1_2.png" crossorigin="anonymous" />
-    </a-assets>
-
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- จุดที่ 1 (targetIndex: 0) -->
+    <!-- ================= จุดที่ 1 (targetIndex: 0) ================= -->
     <a-entity id="target-0" mindar-image-target="targetIndex: 0">
-<a-image
-  id="overlay-0"
-  position="0 0 0.05"
-  width="1.25"
-  height="1.66"
-  material="src: ./guide1_1.png; shader: flat; transparent: true; alphaTest: 0.1;"
-></a-image>
-    </a-entity>
 
-    <!-- จุดที่ 2–7 (พร้อมเติมภาพ .png ทีหลัง) -->
-    <a-entity id="target-1" mindar-image-target="targetIndex: 1">
-      <a-image id="overlay-1" position="0 0 0.05" width="1.25" height="1.66" transparent="true" alpha-test="0.05" visible="false"></a-image>
-    </a-entity>
-    <a-entity id="target-2" mindar-image-target="targetIndex: 2">
-      <a-image id="overlay-2" position="0 0 0.05" width="1.25" height="1.66" transparent="true" alpha-test="0.05" visible="false"></a-image>
-    </a-entity>
-    <a-entity id="target-3" mindar-image-target="targetIndex: 3">
-      <a-image id="overlay-3" position="0 0 0.05" width="1.25" height="1.66" transparent="true" alpha-test="0.05" visible="false"></a-image>
-    </a-entity>
-    <a-entity id="target-4" mindar-image-target="targetIndex: 4">
-      <a-image id="overlay-4" position="0 0 0.05" width="1.25" height="1.66" transparent="true" alpha-test="0.05" visible="false"></a-image>
-    </a-entity>
-    <a-entity id="target-5" mindar-image-target="targetIndex: 5">
-      <a-image id="overlay-5" position="0 0 0.05" width="1.25" height="1.66" transparent="true" alpha-test="0.05" visible="false"></a-image>
-    </a-entity>
-    <a-entity id="target-6" mindar-image-target="targetIndex: 6">
-      <a-image id="overlay-6" position="0 0 0.05" width="1.25" height="1.66" transparent="true" alpha-test="0.05" visible="false"></a-image>
-    </a-entity>
+      <!-- สไลด์ 1.1: แยก 4 ชิ้นวางรอบขอบป้าย (ตรงกลางเปิดโล่ง) -->
+      <a-entity id="p0-slide-0" visible="true">
+        <!-- ป้ายหัวข้อด้านบน -->
+        <a-image
+          position="0 0.78 0.08"
+          width="1.45"
+          height="0.62"
+          material="src: ./p1_1_header.png; shader: flat; transparent: true; alphaTest: 0.1;"
+        ></a-image>
+
+        <!-- จอ HMI ด้านซ้าย -->
+        <a-image
+          position="-0.85 0.02 0.08"
+          width="0.65"
+          height="0.65"
+          material="src: ./p1_1_hmi.png; shader: flat; transparent: true; alphaTest: 0.1;"
+        ></a-image>
+
+        <!-- ไฟสัญญาณด้านขวา -->
+        <a-image
+          position="0.80 0.02 0.08"
+          width="0.45"
+          height="0.60"
+          material="src: ./p1_1_light.png; shader: flat; transparent: true; alphaTest: 0.1;"
+        ></a-image>
+
+        <!-- ป้ายคำอธิบายด้านล่าง -->
+        <a-image
+          position="0 -0.78 0.08"
+          width="1.45"
+          height="0.82"
+          material="src: ./p1_1_desc.png; shader: flat; transparent: true; alphaTest: 0.1;"
+        ></a-image>
+      </a-entity>
+
+      <!-- สไลด์ 1.2 (ใช้ภาพเดิมไว้ก่อน เดี๋ยวค่อยแยกชิ้นเพิ่มได้) -->
+<!-- สไลด์ 1.2: แยก 4 ชิ้นวางรอบขอบป้าย -->
+      <a-entity id="p0-slide-1" visible="false">
+        <!-- ป้ายหัวข้อด้านบน (ใช้ไฟล์เดิมของจุดที่ 1) -->
+        <a-image
+          position="0 0.78 0.08"
+          width="1.45"
+          height="0.62"
+          material="src: ./p1_1_header.png; shader: flat; transparent: true; alphaTest: 0.1;"
+        ></a-image>
+
+        <!-- ปุ่ม E-Stop ด้านซ้าย -->
+        <a-image
+          position="-0.85 0.02 0.08"
+          width="0.65"
+          height="0.65"
+          material="src: ./p1_2_estop.png; shader: flat; transparent: true; alphaTest: 0.1;"
+        ></a-image>
+
+        <!-- สวิตช์ประตูนิรภัยด้านขวา -->
+        <a-image
+          position="0.82 0.02 0.08"
+          width="0.62"
+          height="0.62"
+          material="src: ./p1_2_door.png; shader: flat; transparent: true; alphaTest: 0.1;"
+        ></a-image>
+
+        <!-- ป้ายคำอธิบายด้านล่าง -->
+        <a-image
+          position="0 -0.78 0.08"
+          width="1.45"
+          height="0.82"
+          material="src: ./p1_2_desc.png; shader: flat; transparent: true; alphaTest: 0.1;"
+        ></a-image>
+      </a-entity>
+
+    <!-- จุดที่ 2–7 (พร้อมเพิ่มกลุ่มสไลด์ทีหลัง) -->
+    <a-entity id="target-1" mindar-image-target="targetIndex: 1"></a-entity>
+    <a-entity id="target-2" mindar-image-target="targetIndex: 2"></a-entity>
+    <a-entity id="target-3" mindar-image-target="targetIndex: 3"></a-entity>
+    <a-entity id="target-4" mindar-image-target="targetIndex: 4"></a-entity>
+    <a-entity id="target-5" mindar-image-target="targetIndex: 5"></a-entity>
+    <a-entity id="target-6" mindar-image-target="targetIndex: 6"></a-entity>
   </a-scene>
 
   <script>
-    // รายการภาพพื้นหลังใสของแต่ละจุด (เพิ่มภาพของจุดที่ 2–7 ได้ที่นี่)
-const POINTS_DATA = [
-  { title: 'จุดที่ 1: ตรวจสอบสถานะการแจ้งเตือนของระบบ', slides: ['./guide1_1.png', './guide1_2.png'] },
-  { title: 'จุดที่ 2', slides: [] },
-  { title: 'จุดที่ 3', slides: [] },
-  { title: 'จุดที่ 4', slides: [] },
-  { title: 'จุดที่ 5', slides: [] },
-  { title: 'จุดที่ 6', slides: [] },
-  { title: 'จุดที่ 7', slides: [] }
-];
+    const POINTS_DATA = [
+      { title: 'จุดที่ 1: ตรวจสอบสถานะการแจ้งเตือนของระบบ', slideIds: ['p0-slide-0', 'p0-slide-1'] },
+      { title: 'จุดที่ 2', slideIds: [] },
+      { title: 'จุดที่ 3', slideIds: [] },
+      { title: 'จุดที่ 4', slideIds: [] },
+      { title: 'จุดที่ 5', slideIds: [] },
+      { title: 'จุดที่ 6', slideIds: [] },
+      { title: 'จุดที่ 7', slideIds: [] }
+    ];
 
     const sceneEl = document.getElementById('ar-scene');
     const startOverlay = document.getElementById('start-overlay');
@@ -271,21 +280,23 @@ const POINTS_DATA = [
     function updateSlideDisplay() {
       if (activePoint === null) return;
       const point = POINTS_DATA[activePoint];
-      const overlayEl = document.getElementById(`overlay-${activePoint}`);
+      const ids = point.slideIds || [];
 
-      if (!point.slides || point.slides.length === 0) {
+      if (ids.length === 0) {
         slideControls.style.display = 'none';
         return;
       }
 
-      overlayEl.setAttribute('material', `src: ${point.slides[currentSlideIdx]}; shader: flat; transparent: true; alphaTest: 0.1;`);
-      overlayEl.setAttribute('visible', 'true');
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('visible', i === currentSlideIdx ? 'true' : 'false');
+      });
 
-      if (point.slides.length > 1) {
+      if (ids.length > 1) {
         slideControls.style.display = 'flex';
-        slideCounter.textContent = `${currentSlideIdx + 1} / ${point.slides.length}`;
+        slideCounter.textContent = `${currentSlideIdx + 1} / ${ids.length}`;
         btnPrev.disabled = currentSlideIdx === 0;
-        btnNext.disabled = currentSlideIdx === point.slides.length - 1;
+        btnNext.disabled = currentSlideIdx === ids.length - 1;
       } else {
         slideControls.style.display = 'none';
       }
@@ -299,13 +310,12 @@ const POINTS_DATA = [
     });
 
     btnNext.addEventListener('click', () => {
-      if (activePoint !== null && currentSlideIdx < POINTS_DATA[activePoint].slides.length - 1) {
+      if (activePoint !== null && currentSlideIdx < POINTS_DATA[activePoint].slideIds.length - 1) {
         currentSlideIdx++;
         updateSlideDisplay();
       }
     });
 
-    // ผูกเหตุการณ์สแกนติด / หลุด ทั้ง 7 จุด
     POINTS_DATA.forEach((point, idx) => {
       const targetEl = document.getElementById(`target-${idx}`);
       if (!targetEl) return;
@@ -330,7 +340,6 @@ const POINTS_DATA = [
       });
     });
 
-    // ปุ่มเริ่มเปิดกล้อง MindAR
     btnStart.addEventListener('click', async () => {
       btnStart.disabled = true;
       btnStart.textContent = 'กำลังเปิดกล้อง...';
